@@ -1,3 +1,26 @@
+/* =====================================================================
+   iSmart – global styles: Inter font, base, page content standard, print
+   ===================================================================== */
+
+/* Inter font (self-hosted, SIL Open Font License – assets/fonts/Inter-OFL.txt) */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../assets/fonts/inter-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../assets/fonts/inter-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -7,5 +30,71 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+@layer components {
+  /* Form fields grid : 3 / 2 / 2 / 1 columns */
+  .form-grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Action bar : The first button is primary, and the remaining buttons are secondary. */
+  .action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Drawer / mobile: Action bar buttons have a larger touch target (44px) for easier interaction. */
+@media (max-width: 800px) {
+  .action-bar [data-slot="button"] {
+    flex: 1 1 auto;
+    min-height: 44px;
+  }
+}
+
+/* Mobile (520px or smaller): Use a single-column layout, 44px inputs, 16px font size, and full-width buttons. */
+@media (max-width: 520px) {
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .action-bar [data-slot="button"] {
+    flex-basis: 100%;
+  }
+  [data-slot="input"],
+  [data-slot="textarea"],
+  [data-slot="select-trigger"] {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+
+/* Print : Hide the Header, Sidebar, and Action Bar. Display only the page content. */
+@media print {
+  [data-slot="sidebar"],
+  [data-print="hide"],
+  .action-bar {
+    display: none !important;
+  }
+  [data-slot="sidebar-wrapper"],
+  [data-slot="sidebar-inset"],
+  [data-slot="scroll-area"],
+  [data-slot="scroll-area-viewport"] {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  body {
+    background: var(--ismart-surface);
   }
 }
