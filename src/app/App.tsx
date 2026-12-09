@@ -1,10 +1,57 @@
+import { AppLayout, PageContainer } from "@/shared/components/layout";
 import { Button } from "@/shared/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { Input } from "@/shared/components/ui/input";
+import { Label } from "@/shared/components/ui/label";
+import type { PageMeta } from "@/shared/types";
+
+const demoPageMeta: PageMeta = {
+  title: "Sale invoice",
+  description: "Phase 2 layout preview – demo page",
+  breadcrumb: [
+    { label: "Home", to: "/dashboard" },
+    { label: "Airlines" },
+    { label: "Passenger Billing" },
+    { label: "Sale invoice" },
+  ],
+};
+
+const demoFields = [
+  "Invoice number",
+  "Date",
+  "Debtor classification",
+  "Debtor",
+  "Booked by",
+  "Cost centre",
+];
 
 function App() {
   return (
-    <div className="p-8">
-      <Button>Test button Test</Button>
-    </div>
+    <AppLayout>
+      <PageContainer pageMeta={demoPageMeta}>
+        <Card>
+          <CardHeader>
+            <CardTitle>Invoice details</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="form-grid">
+              {demoFields.map((field, index) => (
+                <div key={field} className="flex flex-col gap-1.5">
+                  <Label htmlFor={`demo-field-${index}`}>{field}</Label>
+                  <Input id={`demo-field-${index}`} placeholder={field} />
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="action-bar">
+          <Button>Submit</Button>
+          <Button variant="outline">Cancel</Button>
+          <Button variant="outline">Print</Button>
+        </div>
+      </PageContainer>
+    </AppLayout>
   );
 }
 

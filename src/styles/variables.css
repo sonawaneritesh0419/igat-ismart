@@ -1,35 +1,102 @@
-/* Design tokens. Phase 2 madhe Option A che colors ithe yetil. */
+/* =====================================================================
+   iSmart – Option A design tokens (doc section 3.9, 3.10, 3.11)
+    All project hex color values must be defined only in this file.
+   ===================================================================== */
+
+   /* Custom breakpoints. Tailwind usage:
+   max-tablet:  -> 520px or smaller (mobile)
+   tablet:      -> 521px and above
+   laptop:      -> 801px and above
+   desktop:     -> 1101px and above
+*/
+@theme {
+  --breakpoint-tablet: 32.5625rem; /* 521px */
+  --breakpoint-laptop: 50.0625rem; /* 801px */
+  --breakpoint-desktop: 68.8125rem; /* 1101px */
+}
+
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* ---- Option A brand colors ---- */
+  --ismart-navigation: #142c43;
+  --ismart-primary: #155b92;
+  --ismart-background: #f1f5f9;
+  --ismart-surface: #ffffff;
+  --ismart-text: #243447;
+
+  /* ---- Supporting colors (wireframe madhun) ---- */
+  --ismart-text-secondary: #64748b;
+  --ismart-border: #d5dfe9;
+  --ismart-input-border: #c3cfdb;
+  --ismart-subtle: #eaf0f6;
+  --ismart-focus: #65a9df;
+  --ismart-nav-text: #dbe7f3;
+  --ismart-nav-hover: #1e3a56;
+  --ismart-nav-border: #22405c;
+  --ismart-danger: #dc2626;
+  --ismart-on-dark: #ffffff;
+
+  /* ---- Status badges (doc 3.10) ---- */
+  --status-approved-bg: #dcfce7;
+  --status-approved-text: #15803d;
+  --status-pending-bg: #ffedd5;
+  --status-pending-text: #c2410c;
+  --status-rejected-bg: #fee2e2;
+  --status-rejected-text: #dc2626;
+  --status-draft-bg: #e2e8f0;
+  --status-draft-text: #334155;
+
+  /* ---- Layout sizes  ---- */
+  --app-sidebar-width: 260px;
+  --app-content-max-width: 1500px;
+  --app-content-padding: 28px;
+  --radius: 0.5rem; /* 8px cards */
+
+  /* ---- shadcn tokens -> Option A ---- */
+  --background: var(--ismart-background);
+  --foreground: var(--ismart-text);
+  --card: var(--ismart-surface);
+  --card-foreground: var(--ismart-text);
+  --popover: var(--ismart-surface);
+  --popover-foreground: var(--ismart-text);
+  --primary: var(--ismart-primary);
+  --primary-foreground: var(--ismart-on-dark);
+  --secondary: var(--ismart-subtle);
+  --secondary-foreground: var(--ismart-text);
+  --muted: var(--ismart-subtle);
+  --muted-foreground: var(--ismart-text-secondary);
+  --accent: var(--ismart-subtle);
+  --accent-foreground: var(--ismart-text);
+  --destructive: var(--ismart-danger);
+  --border: var(--ismart-border);
+  --input: var(--ismart-input-border);
+  --ring: var(--ismart-focus);
+  --chart-1: #155b92;
+  --chart-2: #3b82c4;
+  --chart-3: #65a9df;
+  --chart-4: #142c43;
+  --chart-5: #94a3b8;
+
+  /* ---- Dark sidebar  ---- */
+  --sidebar: var(--ismart-navigation);
+  --sidebar-foreground: var(--ismart-nav-text);
+  --sidebar-primary: var(--ismart-primary);
+  --sidebar-primary-foreground: var(--ismart-on-dark);
+  --sidebar-accent: var(--ismart-nav-hover);
+  --sidebar-accent-foreground: var(--ismart-on-dark);
+  --sidebar-border: var(--ismart-nav-border);
+  --sidebar-ring: var(--ismart-focus);
+}
+
+/* Laptop / tablet landscape: sidebar 225px */
+@media (max-width: 1100px) {
+  :root {
+    --app-sidebar-width: 225px;
+  }
+}
+
+/* Drawer and mobile: Use reduced padding to match the wireframe design. */
+@media (max-width: 800px) {
+  :root {
+    --app-content-padding: 14px;
+  }
 }
