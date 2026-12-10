@@ -1,49 +1,21 @@
+import { ALL_PERMISSIONS, PERMISSIONS } from "@/shared/constants/permissions";
 import type { AuthUser, FinancialYear, LookupOption, MenuItem } from "@/shared/types";
 
 // =====================================================================
-// mockData.ts: All app mock data is stored in one file.
-// mockAdapter.ts uses this data when VITE_USE_MOCK=true.
-// Add new screen data under its respective module heading.
 // =====================================================================
 
 // ===== Auth =====
-// All mock users use the password demo123 (mock mode only).
 export const MOCK_PASSWORD = "demo123";
 
-const ALL_PERMISSIONS = [
-  "airlines:access",
-  "cargo:access",
-  "cab:access",
-  "masters:access",
-  "transaction:view",
-  "transaction:create",
-  "transaction:update",
-  "transaction:approve",
-  "transaction:print",
-  "transaction:export",
-  "report:view",
-  "report:print",
-  "report:export",
-  "master:view",
-  "master:create",
-  "master:update",
-  "master:disable",
-  "employee:view",
-  "employee:create",
-  "employee:disable",
-  "config:view",
-  "config:update",
-];
-
 const OPERATOR_PERMISSIONS = [
-  "transaction:view",
-  "transaction:create",
-  "transaction:update",
-  "transaction:print",
-  "transaction:export",
-  "report:view",
-  "report:print",
-  "report:export",
+  PERMISSIONS.TRANSACTION_VIEW,
+  PERMISSIONS.TRANSACTION_CREATE,
+  PERMISSIONS.TRANSACTION_UPDATE,
+  PERMISSIONS.TRANSACTION_PRINT,
+  PERMISSIONS.TRANSACTION_EXPORT,
+  PERMISSIONS.REPORT_VIEW,
+  PERMISSIONS.REPORT_PRINT,
+  PERMISSIONS.REPORT_EXPORT,
 ];
 
 export const mockUsers: AuthUser[] = [
@@ -52,7 +24,7 @@ export const mockUsers: AuthUser[] = [
     userName: "admin",
     displayName: "Admin User",
     roles: ["admin"],
-    permissions: ALL_PERMISSIONS,
+    permissions: [...ALL_PERMISSIONS],
     location: "Head Office",
   },
   {
@@ -60,7 +32,7 @@ export const mockUsers: AuthUser[] = [
     userName: "airlines.user",
     displayName: "Airlines Operator",
     roles: ["airlines-operator"],
-    permissions: ["airlines:access", ...OPERATOR_PERMISSIONS],
+    permissions: [PERMISSIONS.AIRLINES_ACCESS, ...OPERATOR_PERMISSIONS],
     location: "Mumbai",
   },
   {
@@ -68,7 +40,7 @@ export const mockUsers: AuthUser[] = [
     userName: "cargo.user",
     displayName: "Cargo Operator",
     roles: ["cargo-operator"],
-    permissions: ["cargo:access", ...OPERATOR_PERMISSIONS],
+    permissions: [PERMISSIONS.CARGO_ACCESS, ...OPERATOR_PERMISSIONS],
     location: "Delhi",
   },
 ];
@@ -79,8 +51,6 @@ export const mockFinancialYears: FinancialYear[] = [
 ];
 
 // ===== Menu =====
-// Complete sidebar menu: Home + 4 modules, with 92 pages.
-// All paths match the route table.
 export const mockMenu: MenuItem[] = [
   {
     id: "home",
