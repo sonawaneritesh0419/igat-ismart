@@ -1,1 +1,1 @@
-export { cleanParams, fillPathParams } from "./helpers";
+export { cleanParams, fillPathParams, hasAllPermissions, hasAnyPermission } from "./helpers";
