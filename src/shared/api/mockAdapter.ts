@@ -25,7 +25,8 @@ import {
 // =====================================================================
 
 const MOCK_DELAY_MS = 400;
-// Simulates the refresh cookie in mock mode. No real token is used.
+// Simulates a shared refresh cookie using localStorage in mock mode.
+// Only for testing; no real token is used.
 const MOCK_SESSION_KEY = "ismart-mock-session";
 
 type MockReply = { status: number; data?: unknown };
@@ -66,7 +67,7 @@ function userFromToken(token: string | null) {
 
 function readSession(): string | null {
   try {
-    return sessionStorage.getItem(MOCK_SESSION_KEY);
+    return localStorage.getItem(MOCK_SESSION_KEY);
   } catch {
     return null;
   }
@@ -74,10 +75,10 @@ function readSession(): string | null {
 
 function writeSession(userId: string | null) {
   try {
-    if (userId) sessionStorage.setItem(MOCK_SESSION_KEY, userId);
-    else sessionStorage.removeItem(MOCK_SESSION_KEY);
+    if (userId) localStorage.setItem(MOCK_SESSION_KEY, userId);
+    else localStorage.removeItem(MOCK_SESSION_KEY);
   } catch {
-    // Mock session is stored only in memory, not in sessionStorage. 
+    // Not stored in browser storage; the mock session exists only in memory.
   }
 }
 
