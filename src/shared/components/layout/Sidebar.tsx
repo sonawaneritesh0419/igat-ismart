@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link, useLocation } from "react-router";
 import { Car, Database, House, Package, Plane, Search } from "lucide-react";
 import {
   Sidebar,
@@ -11,7 +12,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/shared/components/ui/sidebar";
-import { appConfig } from "@/shared/constants";
+import { ROUTE_PATHS, appConfig } from "@/shared/constants";
 
 
 const SHELL_MENU = [
@@ -23,6 +24,7 @@ const SHELL_MENU = [
 ];
 
 export function AppSidebar() {
+  const { pathname } = useLocation();
   const [search, setSearch] = useState("");
   const query = search.trim().toLowerCase();
   const items = SHELL_MENU.filter((item) => item.label.toLowerCase().includes(query));
@@ -55,7 +57,8 @@ export function AppSidebar() {
             {items.map((item) => (
               <SidebarMenuItem key={item.id}>
                 <SidebarMenuButton
-                  isActive={item.id === "home"}
+                  isActive={item.id === "home" && pathname === ROUTE_PATHS.dashboard}
+                  render={item.id === "home" ? <Link to={ROUTE_PATHS.dashboard} /> : undefined}
                   className="data-active:bg-sidebar-primary data-active:text-sidebar-primary-foreground"
                 >
                   <item.icon />
