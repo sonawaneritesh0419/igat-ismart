@@ -11,3 +11,4 @@ export {
   type ModuleId,
   type RouteEntry,
 } from "./routes";
+export { iconMap, getMenuIcon } from "./sidebarConfig";
