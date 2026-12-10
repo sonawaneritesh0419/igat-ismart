@@ -39,3 +39,14 @@ export function fillPathParams(
     return encodeURIComponent(String(value));
   });
 }
+
+// ---- Permission checks ----
+// An empty "needed" list allows every logged-in user.
+
+export function hasAllPermissions(userPermissions: readonly string[], needed: readonly string[]) {
+  return needed.every((permission) => userPermissions.includes(permission));
+}
+
+export function hasAnyPermission(userPermissions: readonly string[], needed: readonly string[]) {
+  return needed.length === 0 || needed.some((permission) => userPermissions.includes(permission));
+}

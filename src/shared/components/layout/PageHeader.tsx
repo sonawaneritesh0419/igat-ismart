@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react";
+import { Link } from "react-router";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -30,7 +31,7 @@ export function PageHeader({ title, description, breadcrumb, actions, filters }:
                     {isLast || !item.to ? (
                       <BreadcrumbPage>{item.label}</BreadcrumbPage>
                     ) : (
-                      <BreadcrumbLink href={item.to}>{item.label}</BreadcrumbLink>
+                      <BreadcrumbLink render={<Link to={item.to} />}>{item.label}</BreadcrumbLink>
                     )}
                   </BreadcrumbItem>
                 </Fragment>
