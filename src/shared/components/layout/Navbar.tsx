@@ -3,13 +3,20 @@ import { Button } from "@/shared/components/ui/button";
 import { useSidebar } from "@/shared/components/ui/sidebar";
 import { appConfig } from "@/shared/constants";
 
-const DEMO_SESSION = {
-  financialYear: "2026–27",
-  location: "Head Office",
-  userName: "Demo user",
+export type NavbarSession = {
+  userName: string;
+  financialYear: string | null;
+  location: string | null;
 };
 
-export function Navbar() {
+type NavbarProps = {
+  session: NavbarSession;
+  onSignOut: () => void;
+};
+
+// Sticky header : Shows the app name, mobile menu button,
+// financial year, location, user details, and Sign out button.
+export function Navbar({ session, onSignOut }: NavbarProps) {
   const { toggleSidebar } = useSidebar();
 
   return (
@@ -28,21 +35,21 @@ export function Navbar() {
         Menu
       </Button>
 
-      <span className="truncate text-base font-bold laptop:text-lg">
-        {appConfig.appName}
-      </span>
+      <span className="truncate text-base font-bold laptop:text-lg">{appConfig.appName}</span>
 
       <div className="ml-auto flex items-center gap-4 text-xs text-muted-foreground">
-        <span className="hidden tablet:inline">
-          FY <strong className="text-foreground">{DEMO_SESSION.financialYear}</strong>
-        </span>
-        <span className="hidden laptop:inline">
-          Location <strong className="text-foreground">{DEMO_SESSION.location}</strong>
-        </span>
-        <span className="hidden font-medium text-foreground desktop:inline">
-          {DEMO_SESSION.userName}
-        </span>
-        <Button variant="ghost" size="sm">
+        {session.financialYear && (
+          <span className="hidden tablet:inline">
+            FY <strong className="text-foreground">{session.financialYear}</strong>
+          </span>
+        )}
+        {session.location && (
+          <span className="hidden laptop:inline">
+            Location <strong className="text-foreground">{session.location}</strong>
+          </span>
+        )}
+        <span className="hidden font-medium text-foreground desktop:inline">{session.userName}</span>
+        <Button variant="ghost" size="sm" onClick={onSignOut}>
           <LogOut />
           Sign out
         </Button>

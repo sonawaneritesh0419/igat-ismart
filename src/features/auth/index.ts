@@ -1,1 +1,21 @@
-export {};
+// Public exports from features/auth.
+
+export { LoginScreen, LoginForm, IdleTimeoutDialog, AuthBootstrap } from "./components";
+export { useAuth, useAuthDispatch } from "./hooks/useAuth";
+export { useLogin } from "./hooks/useLogin";
+export { useChangePassword } from "./hooks/useChangePassword";
+export {
+  authReducer,
+  login,
+  logout,
+  restoreSession,
+  clearLogoutReason,
+  setFinancialYear,
+  selectAuth,
+  selectAuthStatus,
+  selectUser,
+  selectPermissions,
+} from "./store/authSlice";
+export { refreshAccessToken } from "./api/authApi";
+export { tokenStorage } from "./utils/tokenStorage";
+export type { AuthState, AuthStatus, LogoutReason, LoginFormValues } from "./types";
