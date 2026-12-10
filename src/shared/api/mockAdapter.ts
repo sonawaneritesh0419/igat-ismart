@@ -9,7 +9,9 @@ import {
 import { ENDPOINTS } from "./apiEndpoints";
 import {
   MOCK_PASSWORD,
+  mockAgents,
   mockAirlines,
+  mockDemoReport,
   mockFinancialYears,
   mockLocations,
   mockMenu,
@@ -18,21 +20,21 @@ import {
 } from "./mockData";
 
 // =====================================================================
-// mockAdapter: Used when VITE_USE_MOCK=true.
-// Axios gets mock responses through this adapter.
-// Interceptors also work in mock mode.
-// Endpoints without mock data use the real API.
+// mockAdapter: VITE_USE_MOCK=true asel tevha Axios ya adapter kadun uttar gheto
+// (doc section 11). Interceptors (token, errors, 204) mock mode madhe suddha chaltat.
+// Jya endpoint cha mock nahi, to request aaplya-aap real server kade jato.
 // =====================================================================
 
 const MOCK_DELAY_MS = 400;
-// Simulates a shared refresh cookie using localStorage in mock mode.
-// Only for testing; no real token is used.
+// Mock mode madhe "refresh cookie" chi nakkal (khari cookie sarva tabs madhe share hote,
+// mhanun localStorage). Fakt mock sathi; khara token nahi.
 const MOCK_SESSION_KEY = "ismart-mock-session";
 
-type MockReply = { status: number; data?: unknown };
+type MockReply = { status: number; data?: unknown; headers?: Record<string, string> };
 type MockContext = {
   body: Record<string, unknown>;
   params: Record<string, string>;
+  query: Record<string, string>;
   token: string | null;
 };
 type MockHandler = (ctx: MockContext) => MockReply;
@@ -78,11 +80,53 @@ function writeSession(userId: string | null) {
     if (userId) localStorage.setItem(MOCK_SESSION_KEY, userId);
     else localStorage.removeItem(MOCK_SESSION_KEY);
   } catch {
-    // Not stored in browser storage; the mock session exists only in memory.
+    // storage nahi (udaharan test) – mock session fakt memory madhe nahi rahat
   }
 }
 
 const unauthorized: MockReply = { status: 401, data: { message: "Session expired." } };
+
+// ---- Demo report helpers ----
+function demoReportRows(query: Record<string, string>) {
+  const agent = (query.agent ?? "").toLowerCase();
+  let rows = mockDemoReport.filter(
+    (row) =>
+      (!agent || row.agent.toLowerCase().includes(agent)) &&
+      (!query.dateFrom || row.date >= query.dateFrom) &&
+      (!query.dateTo || row.date <= query.dateTo) &&
+      (!query.status || row.status === query.status),
+  );
+  const sortBy = query.sortBy as keyof (typeof mockDemoReport)[number] | undefined;
+  if (sortBy && sortBy in (mockDemoReport[0] ?? {})) {
+    const dir = query.sortDir === "desc" ? -1 : 1;
+    rows = [...rows].sort((a, b) => {
+      const left = sortBy === "amount" ? Number(a[sortBy]) : a[sortBy];
+      const right = sortBy === "amount" ? Number(b[sortBy]) : b[sortBy];
+      return left < right ? -dir : left > right ? dir : 0;
+    });
+  }
+  return rows;
+}
+
+function demoReportPage(query: Record<string, string>) {
+  const rows = demoReportRows(query);
+  const page = Math.max(1, Number(query.page) || 1);
+  const pageSize = Math.max(1, Number(query.pageSize) || 20);
+  return { items: rows.slice((page - 1) * pageSize, page * pageSize), total: rows.length };
+}
+
+// Mock file: khari file server banavel. Ithe chhoti CSV / text file.
+function demoReportFile(query: Record<string, string>, kind: "print" | "pdf" | "excel"): MockReply {
+  const rows = demoReportRows(query);
+  if (rows.length === 0) return { status: 204 };
+  const csv = ["Document,Date,Agent,Amount,Status", ...rows.map((r) => [r.documentNumber, r.date, r.agent, r.amount, r.status].join(","))].join("\n");
+  const names = { print: "demo-report-print.txt", pdf: "demo-report.txt", excel: "demo-report.csv" };
+  return {
+    status: 200,
+    data: new Blob([csv], { type: kind === "excel" ? "text/csv" : "text/plain" }),
+    headers: { "content-disposition": `attachment; filename="${names[kind]}"` },
+  };
+}
 
 // ---- Mock routes ----
 const routes: MockRoute[] = [
@@ -155,8 +199,26 @@ const routes: MockRoute[] = [
   { method: "GET", path: ENDPOINTS.locations, handler: () => ({ status: 200, data: mockLocations }) },
   { method: "GET", path: ENDPOINTS.airlines, handler: () => ({ status: 200, data: mockAirlines }) },
   { method: "GET", path: ENDPOINTS.stockTypes, handler: () => ({ status: 200, data: mockStockTypes }) },
+  {
+    method: "GET",
+    path: ENDPOINTS.agents,
+    // Server search: ?search=sky
+    handler: ({ query }) => {
+      const text = (query.search ?? "").toLowerCase();
+      const items = mockAgents.filter(
+        (agent) => !text || agent.name.toLowerCase().includes(text) || agent.code.toLowerCase().includes(text),
+      );
+      return { status: 200, data: items.slice(0, 20) };
+    },
+  },
 
-  // Testing: Test different error codes using this endpoint, e.g. GET /__mock__/error/500.
+  // ===== Phase 7 demo report: paging, sort aani filter server var =====
+  { method: "GET", path: ENDPOINTS.demoReport, handler: ({ query }) => ({ status: 200, data: demoReportPage(query) }) },
+  { method: "GET", path: ENDPOINTS.demoReportPrint, handler: ({ query }) => demoReportFile(query, "print") },
+  { method: "GET", path: ENDPOINTS.demoReportPdf, handler: ({ query }) => demoReportFile(query, "pdf") },
+  { method: "GET", path: ENDPOINTS.demoReportExcel, handler: ({ query }) => demoReportFile(query, "excel") },
+
+  // ===== Testing: kontahi error code tapasnyasathi, udaharan GET /__mock__/error/500 =====
   {
     method: "GET",
     path: "/__mock__/error/:status",
@@ -167,7 +229,7 @@ const routes: MockRoute[] = [
   },
 ];
 
-// Matches paths like "/__mock__/error/:status". The params object will contain the value of the status parameter.
+// "/__mock__/error/:status" sarkhe path match karto
 function matchPath(pattern: string, path: string): Record<string, string> | null {
   const patternParts = pattern.split("/").filter(Boolean);
   const pathParts = path.split("/").filter(Boolean);
@@ -188,6 +250,20 @@ function requestPath(config: InternalAxiosRequestConfig): string {
     config.baseURL && url.startsWith(config.baseURL) ? url.slice(config.baseURL.length) : url;
   const path = withoutBase.replace(/^https?:\/\/[^/]+/, "").split("?")[0];
   return path.startsWith("/") ? path : `/${path}`;
+}
+
+// GET query params (axios config.params + URL madhil ?a=b)
+function readQuery(config: InternalAxiosRequestConfig): Record<string, string> {
+  const result: Record<string, string> = {};
+  const url = config.url ?? "";
+  const queryText = url.includes("?") ? url.slice(url.indexOf("?") + 1) : "";
+  new URLSearchParams(queryText).forEach((value, key) => {
+    result[key] = value;
+  });
+  for (const [key, value] of Object.entries((config.params ?? {}) as Record<string, unknown>)) {
+    if (value !== undefined && value !== null) result[key] = Array.isArray(value) ? value.join(",") : String(value);
+  }
+  return result;
 }
 
 function wait(ms: number, signal: AbortSignal | undefined) {
@@ -218,7 +294,7 @@ export async function mockAdapter(
     }
   }
 
-  // If mock mode is disabled, send the request to the real server.
+  // Mock nahi: real server kade (doc section 11, point 4)
   if (!found) return realAdapter(config);
 
   const signal = config.signal as AbortSignal | undefined;
@@ -231,6 +307,7 @@ export async function mockAdapter(
   const reply = found.route.handler({
     body: readBody(config.data),
     params: found.params,
+    query: readQuery(config),
     token: readToken(config),
   });
 
@@ -239,8 +316,9 @@ export async function mockAdapter(
     status: reply.status,
     statusText: String(reply.status),
     headers: new AxiosHeaders({
-      "content-type": "application/json",
+      "content-type": reply.data instanceof Blob ? reply.data.type : "application/json",
       "x-request-id": String(AxiosHeaders.from(config.headers).get("X-Request-Id") ?? ""),
+      ...reply.headers,
     }),
     config,
     request: { mock: true },
