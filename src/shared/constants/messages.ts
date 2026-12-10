@@ -11,4 +11,13 @@ export const MESSAGES = {
   sessionExpired: "Your session has expired. Please sign in again.",
   unknownError: "Something went wrong. Please try again.",
   requestIdLabel: "Request ID",
+
+  // Displays the reason for logout on the Login page.
+  signedOutManual: "You have signed out.",
+  signedOutIdle: "You were signed out after a period of inactivity.",
+  signedOutPasswordChanged: "Your password was changed. Please sign in again.",
+  signedOutOtherTab: "You were signed out in another tab.",
+
+  screenFailed: "This screen failed to load.",
+  loading: "Loading…",
 } as const;
