@@ -1,21 +1,19 @@
-// A single breadcrumb item. The last item is not clickable.
+// Breadcrumb madhil ek item. Shevtchya item la "to" nasto (link nahi).
 export type BreadcrumbEntry = {
   label: string;
   to?: string;
 };
 
-// Each page exports its own pageMeta.
-// PageContainer uses it to display the PageHeader card.
+// Pratyek page aapla pageMeta export karto (doc section 3.6).
+// PageContainer yavarun PageHeader card dakhavto.
 export type PageMeta = {
   title: string;
   description?: string;
   breadcrumb: BreadcrumbEntry[];
 };
 
-// One sidebar menu item.
-// Modules and categories have children, while pages have a path.
-// The icon value is a Lucide icon name mapped in sidebarConfig.ts.
-
+// Sidebar menu cha ek item (doc section 5). Module aani category la "children" astat,
+// page la "path" asto. "icon" he Lucide icon che nav aahe (sidebarConfig.ts madhe map).
 export type MenuItem = {
   id: string;
   label: string;
@@ -26,8 +24,12 @@ export type MenuItem = {
   children?: MenuItem[];
 };
 
-// Simple dropdown option: Sends "code" to the backend and displays "name" to the user.
+// Dropdown sathi sadha option: backend la "code" jato, user la "name" disto.
 export type LookupOption = {
   code: string;
   name: string;
 };
+
+// Screen la dilela dropdown (select) aani server-search (lookup) list
+export type SelectLookup = { options: LookupOption[]; loading: boolean };
+export type SearchLookup = SelectLookup & { onSearch: (text: string) => void };

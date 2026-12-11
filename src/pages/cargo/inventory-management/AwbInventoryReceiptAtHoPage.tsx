@@ -1,7 +1,6 @@
-import { ScreenPlaceholder } from "@/shared/components/common";
+import { AwbInventoryReceiptAtHoScreen } from "@/features/cargo/inventory-management/awb-inventory-receipt-at-ho";
 
-// This file contains no business logic; it only displays the screen.
-// Import the feature screen here once it is ready.
+// Page file madhe logic nahi; fakt Screen thevto (doc section 4, rule 3).
 export default function AwbInventoryReceiptAtHoPage() {
-  return <ScreenPlaceholder routeId="cargo.awb-inventory-receipt-at-ho" />;
+  return <AwbInventoryReceiptAtHoScreen />;
 }

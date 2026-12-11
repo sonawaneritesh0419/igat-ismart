@@ -1,7 +1,6 @@
-import { ScreenPlaceholder } from "@/shared/components/common";
+import { PsrFinalizationScreen } from "@/features/airlines/commissions-approvals/psr-finalization";
 
-// This file contains no business logic; it only displays the screen.
-// Import the feature screen here once it is ready.
+// Page file madhe logic nahi; fakt Screen thevto (doc section 4, rule 3).
 export default function PsrFinalizationPage() {
-  return <ScreenPlaceholder routeId="airlines.psr-finalization" />;
+  return <PsrFinalizationScreen />;
 }

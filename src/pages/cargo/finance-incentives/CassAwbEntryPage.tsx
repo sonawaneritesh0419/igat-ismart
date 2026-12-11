@@ -1,7 +1,6 @@
-import { ScreenPlaceholder } from "@/shared/components/common";
+import { CassAwbEntryScreen } from "@/features/cargo/finance-incentives/cass-awb-entry";
 
-// This file contains no business logic; it only displays the screen.
-// Import the feature screen here once it is ready.
+// Page file madhe logic nahi; fakt Screen thevto (doc section 4, rule 3).
 export default function CassAwbEntryPage() {
-  return <ScreenPlaceholder routeId="cargo.cass-awb-entry" />;
+  return <CassAwbEntryScreen />;
 }

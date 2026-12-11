@@ -1,7 +1,6 @@
-import { ScreenPlaceholder } from "@/shared/components/common";
+import { CargoChargesCorrectionAdviceScreen } from "@/features/cargo/finance-incentives/cargo-charges-correction-advice";
 
-// This file contains no business logic; it only displays the screen.
-// Import the feature screen here once it is ready.
+// Page file madhe logic nahi; fakt Screen thevto (doc section 4, rule 3).
 export default function CargoChargesCorrectionAdvicePage() {
-  return <ScreenPlaceholder routeId="cargo.cargo-charges-correction-advice" />;
+  return <CargoChargesCorrectionAdviceScreen />;
 }

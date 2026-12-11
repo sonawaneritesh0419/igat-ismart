@@ -1,7 +1,6 @@
-import { ScreenPlaceholder } from "@/shared/components/common";
+import { ChargeSlipScreen } from "@/features/airlines/receipts-payments/charge-slip";
 
-// This file contains no business logic; it only displays the screen.
-// Import the feature screen here once it is ready.
+// Page file madhe logic nahi; fakt Screen thevto (doc section 4, rule 3).
 export default function ChargeSlipPage() {
-  return <ScreenPlaceholder routeId="airlines.charge-slip" />;
+  return <ChargeSlipScreen />;
 }
