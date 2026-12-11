@@ -12,12 +12,14 @@ const DashboardPage = lazy(() => import("@/pages/dashboard/DashboardPage"));
 const ProfilePage = lazy(() => import("@/pages/profile/ProfilePage"));
 const UnauthorizedPage = lazy(() => import("@/pages/unauthorized/UnauthorizedPage"));
 const NotFoundPage = lazy(() => import("@/pages/not-found/NotFoundPage"));
+// Phase 7 showcase: fakt development madhe (npm run build madhe yet nahi)
+const ComponentShowcase = import.meta.env.DEV ? lazy(() => import("./ComponentShowcase")) : null;
 
 function FullPage({ children }: { children: ReactNode }) {
   return <Suspense fallback={<LoadingSpinner fullScreen />}>{children}</Suspense>;
 }
 
-// All pages are lazy-loaded, so their code loads only when the user opens them.
+// Login kelela user /login ughadto tevha: jithe jaycha hota tithe, nahitar /dashboard (doc section 6)
 function LoginRoute() {
   const { isAuthenticated } = useAuth();
   const location = useLocation();
@@ -36,7 +38,7 @@ function LoginRoute() {
 export const router = createBrowserRouter([
   { path: ROUTE_PATHS.login, element: <LoginRoute /> },
   {
-    // Guard 1: If the user is not logged in, redirect to /login.
+    // Guard 1: login nasel tar /login
     element: <ProtectedRoute />,
     children: [
       {
@@ -48,7 +50,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        // All pages that include the header, sidebar, and footer.
+        // Header, sidebar, footer asalele sarva pages
         element: <AppShell />,
         children: [
           { index: true, element: <Navigate to={ROUTE_PATHS.dashboard} replace /> },
@@ -61,7 +63,8 @@ export const router = createBrowserRouter([
             ),
           },
           { path: ROUTE_PATHS.profile, element: <ProfilePage /> },
-          // Guard 2 (PermissionGuard) is applied to every module route to check user permissions.
+          ...(ComponentShowcase ? [{ path: "/dev/components", element: <ComponentShowcase /> }] : []),
+          // Guard 2 (PermissionGuard) pratyek module route madhe aahe
           ...airlinesRoutes,
           ...cargoRoutes,
           ...cabServiceRoutes,

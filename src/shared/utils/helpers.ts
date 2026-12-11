@@ -50,3 +50,17 @@ export function hasAllPermissions(userPermissions: readonly string[], needed: re
 export function hasAnyPermission(userPermissions: readonly string[], needed: readonly string[]) {
   return needed.length === 0 || needed.some((permission) => userPermissions.includes(permission));
 }
+
+// ---- Backend field errors -> form (doc section 10, rule 13) ----
+// 400 / 422 aalyavar backend che field errors tyach field khali dakhavto.
+// Udaharan: applyFieldErrors(form.setError, result.error.fieldErrors)
+export function applyFieldErrors(
+  setError: (name: never, error: { type: string; message: string }) => void,
+  fieldErrors: Record<string, string>,
+): number {
+  const entries = Object.entries(fieldErrors);
+  for (const [name, message] of entries) {
+    setError(name as never, { type: "server", message });
+  }
+  return entries.length;
+}
