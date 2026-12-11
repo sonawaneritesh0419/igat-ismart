@@ -1,5 +1,6 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { useDispatch, useSelector } from "react-redux";
+import { saleInvoiceReducer } from "@/features/airlines/passenger-billing/sale-invoice";
 import { authReducer } from "@/features/auth";
 
 // Redux store : Stores only auth data (user, permissions, financial year)
@@ -8,6 +9,7 @@ import { authReducer } from "@/features/auth";
 export const store = configureStore({
   reducer: {
     auth: authReducer,
+    saleInvoice: saleInvoiceReducer,
   },
 });
 
