@@ -18,6 +18,12 @@ export const ENDPOINTS = {
   airlines: "/lookups/airlines",
   stockTypes: "/lookups/stock-types",
   agents: "/lookups/agents",
+  debtors: "/lookups/debtors",
+  costCentres: "/lookups/cost-centres",
+
+  // ===== Airlines: Passenger Billing =====
+  ticketInventoryReceipts: "/airlines/ticket-inventory-receipts",
+  saleInvoices: "/airlines/sale-invoices",
 
   // Phase 7 demo (components showcase). Khare report screens aale ki he kadhun taka.
   demoReport: "/demo/report",

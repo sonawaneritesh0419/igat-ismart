@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { Controller, type Control, type FieldPath, type FieldValues } from "react-hook-form";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, X } from "lucide-react";
 import { Button as UiButton } from "@/shared/components/ui/button";
 import { Checkbox } from "@/shared/components/ui/checkbox";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/components/ui/field";
@@ -18,18 +18,17 @@ import { Textarea } from "@/shared/components/ui/textarea";
 import { MESSAGES } from "@/shared/constants";
 import { cn } from "@/shared/lib/utils";
 import { AccountLookup } from "./AccountLookup";
+import { Button } from "./Button";
 import { DatePicker } from "./DatePicker";
 import { normalizeOptions, type FieldOptionInput } from "./fieldOptions";
 import { MultiSelect } from "./MultiSelect";
 
 // =====================================================================
-// FormField: Combines the label, input control, and error message.
-// Used for every field in every form:
-//
-// <FormField control={form.control} name="airlineCode" label="Airline"
-//  type="select" options={airlines} loading={airlinesLoading} required />
-//
-// Both Zod validation errors and backend field errors (form.setError) are displayed below the field.
+// FormField: label, control aani error message ekatra (doc section 8).
+// Pratyek form madhil pratyek field hach vaparto:
+//   <FormField control={form.control} name="airlineCode" label="Airline"
+//              type="select" options={airlines} loading={airlinesLoading} required />
+// Zod che errors aani backend che field errors (form.setError) doghehi field khali yetat.
 // =====================================================================
 
 export type FormFieldType =
@@ -43,10 +42,12 @@ export type FormFieldType =
   | "checkbox"
   | "radio"
   | "multiselect"
-  | "lookup";
+  | "lookup"
+  | "file";
 
-export type FormFieldProps<T extends FieldValues> = {
-  control: Control<T>;
+// TOut = zod validate kelyavarcha type (form values pekshya vegla asu shakto)
+export type FormFieldProps<T extends FieldValues, TOut extends FieldValues = T> = {
+  control: Control<T, unknown, TOut>;
   name: FieldPath<T>;
   label: string;
   type?: FormFieldType;
@@ -56,18 +57,20 @@ export type FormFieldProps<T extends FieldValues> = {
   loading?: boolean;
   disabled?: boolean;
   readOnly?: boolean;
-  // Shows an asterisk (*) next to the label. Validation rules are defined in Zod.
+  // Label javal * dakhavto (niyam Zod madhe asto)
   required?: boolean;
-  // true: Makes the field take the full row width (for larger fields like Address and Remarks).
+  // true: purna olit (Address, Remarks sarkhe motha text)
   wide?: boolean;
   maxLength?: number;
   autoComplete?: string;
-  // lookup: Searches data from the server.
+  // lookup: server search
   onSearch?: (text: string) => void;
   valueLabel?: string;
-  // date: Date limits.
+  // date: maryada
   minDate?: string;
   maxDate?: string;
+  // file: kontya file chalatat (backend sangel: doc section 10, question 7)
+  accept?: string;
   className?: string;
 };
 
@@ -91,7 +94,7 @@ function PasswordInput(props: React.ComponentProps<typeof Input>) {
   );
 }
 
-export function FormField<T extends FieldValues>({
+export function FormField<T extends FieldValues, TOut extends FieldValues = T>({
   control,
   name,
   label,
@@ -110,8 +113,9 @@ export function FormField<T extends FieldValues>({
   valueLabel,
   minDate,
   maxDate,
+  accept,
   className,
-}: FormFieldProps<T>) {
+}: FormFieldProps<T, TOut>) {
   const reactId = useId();
   const id = `${reactId}-${String(name).replace(/\W/g, "-")}`;
   const items = normalizeOptions(options);
@@ -134,7 +138,7 @@ export function FormField<T extends FieldValues>({
           </>
         );
 
-        // Checkbox: Displays the label on the left in the same row.
+        // Checkbox: label ujvikade, ek olit
         if (type === "checkbox") {
           return (
             <Field orientation="horizontal" data-invalid={invalid} className={cn(wide && "col-span-full", className)}>
@@ -266,6 +270,41 @@ export function FormField<T extends FieldValues>({
             );
             break;
 
+          case "file": {
+            // Value: File kiva null. File Submit veli multipart madhe jate (doc section 10, rule 8)
+            const rawValue: unknown = field.value;
+            const file = rawValue instanceof File ? rawValue : null;
+            control = (
+              <div className="flex min-h-9 flex-wrap items-center gap-2">
+                <Button
+                  variant="upload"
+                  label={file ? "Change file" : "Choose file"}
+                  accept={accept}
+                  disabled={isDisabled || readOnly}
+                  onFilesSelected={(files) => {
+                    field.onChange(files[0] ?? null);
+                    field.onBlur();
+                  }}
+                />
+                <span id={id} className="min-w-0 truncate text-sm text-muted-foreground" aria-live="polite">
+                  {file ? file.name : (placeholder ?? "No file chosen")}
+                </span>
+                {file && !isDisabled && !readOnly && (
+                  <UiButton
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Remove file"
+                    onClick={() => field.onChange(null)}
+                  >
+                    <X />
+                  </UiButton>
+                )}
+              </div>
+            );
+            break;
+          }
+
           case "lookup":
             control = (
               <AccountLookup
@@ -285,7 +324,7 @@ export function FormField<T extends FieldValues>({
             break;
 
           default:
-            // text, number, amount: The value is always stored as text.
+            // text, number, amount: value nehmi text (doc section 10, rule 4)
             control = (
               <Input
                 id={id}
@@ -306,7 +345,7 @@ export function FormField<T extends FieldValues>({
 
         return (
           <Field data-invalid={invalid} className={cn(wide && "col-span-full", className)}>
-            <FieldLabel id={`${id}-label`} htmlFor={type === "radio" ? undefined : id}>
+            <FieldLabel id={`${id}-label`} htmlFor={type === "radio" || type === "file" ? undefined : id}>
               {labelNode}
             </FieldLabel>
             {control}
