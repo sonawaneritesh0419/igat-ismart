@@ -17,8 +17,8 @@ type ChartCardProps = {
   height?: number;
 };
 
-// Home cha bar chart (Recharts, doc section 1). Swatacha skeleton, Retry aani "no data".
-// Screen reader sathi khali lapavleli table suddha (chart chitra vachta yet nahi).
+// Home bar chart (Recharts). Has its own skeleton, Retry, and "no data" state.
+// Also includes a hidden table for screen readers (charts cannot be read as text).
 export function ChartCard({ widgetKey, title, description, scope, height = 280 }: ChartCardProps) {
   const query = useDashboardWidget<ChartWidgetData>(widgetKey, scope);
   return (
