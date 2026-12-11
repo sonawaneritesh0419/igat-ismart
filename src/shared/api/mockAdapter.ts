@@ -275,6 +275,55 @@ function screenRoutes(): MockRoute[] {
   return list;
 }
 
+
+// ---- // Home widgets (different figures based on financial year / location). ----
+function dashboardWidget(key: string, query: Record<string, string>): MockReply {
+  const seed = [...`${query.financialYear ?? ""}|${query.location ?? ""}`].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+  const amount = (base: number, step: number) => (base + ((seed * step) % 97) * 1375.5).toFixed(2);
+  const kpi = (value: string, format: "amount" | "count", change: number) => ({ status: 200, data: { value, format, change } });
+  switch (key) {
+    case "airlines-sales-today":
+      return kpi(amount(842000, 7), "amount", 12.4);
+    case "cargo-sales-today":
+      return kpi(amount(315000, 11), "amount", -3.2);
+    case "collections-today":
+      return kpi(amount(598000, 5), "amount", 6.8);
+    case "pending-approvals":
+      return kpi(String(4 + (seed % 9)), "count", -12);
+    case "sales-trend": {
+      const days = ["01 Dec", "02 Dec", "03 Dec", "04 Dec", "05 Dec", "06 Dec", "07 Dec"];
+      return {
+        status: 200,
+        data: {
+          series: [
+            { key: "airlines", label: "Airlines" },
+            { key: "cargo", label: "Cargo" },
+          ],
+          points: days.map((label, index) => ({
+            label,
+            airlines: Math.round(620000 + ((seed + index * 37) % 23) * 21000),
+            cargo: Math.round(210000 + ((seed + index * 53) % 19) * 12500),
+          })),
+        },
+      };
+    }
+    case "collections-by-mode": {
+     // Bengaluru: Empty state for testing the "no data" scenario.
+      if (query.location === "Bengaluru") return { status: 200, data: { series: [{ key: "amount", label: "Amount" }], points: [] } };
+      const modes = ["Cash", "Cheque", "Card", "NEFT / RTGS", "UPI"];
+      return {
+        status: 200,
+        data: {
+          series: [{ key: "amount", label: "Amount" }],
+          points: modes.map((label, index) => ({ label, amount: Math.round(180000 + ((seed + index * 29) % 31) * 52000) })),
+        },
+      };
+    }
+    default:
+      return { status: 404, data: { message: "Widget not found." } };
+  }
+}
+
 // ---- Mock routes ----
 const routes: MockRoute[] = [
   // ===== Auth =====
@@ -374,6 +423,11 @@ const routes: MockRoute[] = [
     },
   },
   { method: "GET", path: ENDPOINTS.costCentres, handler: () => ({ status: 200, data: mockCostCentres }) },
+  {
+    method: "GET",
+    path: ENDPOINTS.dashboardWidget,
+    handler: ({ token, params, query }) => (userFromToken(token) ? dashboardWidget(params.key, query) : unauthorized),
+  },
   { method: "GET", path: ENDPOINTS.banks, handler: () => ({ status: 200, data: mockBanks }) },
   { method: "GET", path: ENDPOINTS.employees, handler: () => ({ status: 200, data: mockEmployees }) },
   {
