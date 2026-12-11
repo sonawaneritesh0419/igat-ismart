@@ -127,6 +127,10 @@ const authSlice = createSlice({
       state.financialYear = action.payload;
       financialYearStorage.set(action.payload);
     },
+    // Location changed on Home. The backend team will confirm whether this needs to be sent to the backend.
+    setLocation(state, action: PayloadAction<string>) {
+      state.location = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -143,7 +147,7 @@ const authSlice = createSlice({
   },
 });
 
-export const { clearLogoutReason, setFinancialYear } = authSlice.actions;
+export const { clearLogoutReason, setFinancialYear, setLocation } = authSlice.actions;
 export const authReducer = authSlice.reducer;
 
 // ---- Selectors ----

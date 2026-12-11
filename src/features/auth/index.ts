@@ -4,6 +4,7 @@ export { LoginScreen, LoginForm, IdleTimeoutDialog, AuthBootstrap } from "./comp
 export { useAuth, useAuthDispatch } from "./hooks/useAuth";
 export { useLogin } from "./hooks/useLogin";
 export { useChangePassword } from "./hooks/useChangePassword";
+export { useFinancialYears } from "./hooks/useFinancialYears";
 export {
   authReducer,
   login,
@@ -11,6 +12,7 @@ export {
   restoreSession,
   clearLogoutReason,
   setFinancialYear,
+  setLocation,
   selectAuth,
   selectAuthStatus,
   selectUser,
