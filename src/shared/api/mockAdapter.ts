@@ -11,6 +11,10 @@ import {
   MOCK_PASSWORD,
   mockAgents,
   mockAirlines,
+  mockCostCentres,
+  mockDebtors,
+  mockReceivedSeries,
+  mockSaleInvoices,
   mockDemoReport,
   mockFinancialYears,
   mockLocations,
@@ -42,6 +46,14 @@ type MockRoute = { method: string; path: string; handler: MockHandler };
 
 // ---- Helpers ----
 function readBody(data: unknown): Record<string, unknown> {
+  // Multipart (file sobat): FormData madhil values
+  if (typeof FormData !== "undefined" && data instanceof FormData) {
+    const result: Record<string, unknown> = {};
+    data.forEach((value, key) => {
+      result[key] = value;
+    });
+    return result;
+  }
   if (typeof data === "string" && data.trim()) {
     try {
       return JSON.parse(data) as Record<string, unknown>;
@@ -209,6 +221,104 @@ const routes: MockRoute[] = [
         (agent) => !text || agent.name.toLowerCase().includes(text) || agent.code.toLowerCase().includes(text),
       );
       return { status: 200, data: items.slice(0, 20) };
+    },
+  },
+
+  {
+    method: "GET",
+    path: ENDPOINTS.debtors,
+    // ?classification=AGENT&search=sky
+    handler: ({ query }) => {
+      const text = (query.search ?? "").toLowerCase();
+      const items = mockDebtors.filter(
+        (debtor) =>
+          (!query.classification || debtor.classification === query.classification) &&
+          (!text || debtor.name.toLowerCase().includes(text) || debtor.code.toLowerCase().includes(text)),
+      );
+      return { status: 200, data: items.slice(0, 20).map(({ code, name }) => ({ code, name })) };
+    },
+  },
+  { method: "GET", path: ENDPOINTS.costCentres, handler: () => ({ status: 200, data: mockCostCentres }) },
+
+  // ===== Airlines: Ticket inventory receipt (multipart) =====
+  {
+    method: "POST",
+    path: ENDPOINTS.ticketInventoryReceipts,
+    handler: ({ token, body }) => {
+      if (!userFromToken(token)) return unauthorized;
+      const from = Number(body.seriesFrom);
+      const to = Number(body.seriesTo);
+      const clash = mockReceivedSeries.find(
+        (range) =>
+          range.airlineCode === body.airlineCode && range.prefix === body.prefix && from <= range.to && to >= range.from,
+      );
+      if (clash) {
+        return {
+          status: 422,
+          data: {
+            message: "Please correct the highlighted fields.",
+            errors: { seriesFrom: `Series ${clash.from}–${clash.to} is already received for this airline and prefix` },
+          },
+        };
+      }
+      mockReceivedSeries.push({ airlineCode: String(body.airlineCode), prefix: String(body.prefix), from, to });
+      return {
+        status: 201,
+        data: { receiptNumber: `TIR-${String(mockReceivedSeries.length).padStart(5, "0")}`, total: to - from + 1 },
+      };
+    },
+  },
+
+  // ===== Airlines: Sale invoice =====
+  {
+    method: "GET",
+    path: ENDPOINTS.saleInvoices,
+    handler: ({ query }) => {
+      let rows = mockSaleInvoices.filter(
+        (row) =>
+          (!query.dateFrom || row.invoiceDate >= query.dateFrom) &&
+          (!query.dateTo || row.invoiceDate <= query.dateTo) &&
+          (!query.status || row.status === query.status) &&
+          (!query.debtorCode || row.debtorCode === query.debtorCode),
+      );
+      const sortBy = query.sortBy as keyof (typeof mockSaleInvoices)[number] | undefined;
+      if (sortBy && mockSaleInvoices[0] && sortBy in mockSaleInvoices[0]) {
+        const dir = query.sortDir === "desc" ? -1 : 1;
+        rows = [...rows].sort((a, b) => {
+          const left = sortBy === "netValue" ? Number(a[sortBy]) : a[sortBy];
+          const right = sortBy === "netValue" ? Number(b[sortBy]) : b[sortBy];
+          return left < right ? -dir : left > right ? dir : 0;
+        });
+      } else {
+        rows = [...rows].reverse(); // navin aadhi
+      }
+      const page = Math.max(1, Number(query.page) || 1);
+      const pageSize = Math.max(1, Number(query.pageSize) || 10);
+      return { status: 200, data: { items: rows.slice((page - 1) * pageSize, page * pageSize), total: rows.length } };
+    },
+  },
+  {
+    method: "POST",
+    path: ENDPOINTS.saleInvoices,
+    handler: ({ token, body }) => {
+      if (!userFromToken(token)) return unauthorized;
+      const debtor = mockDebtors.find((item) => item.code === body.debtorCode);
+      if (!debtor) {
+        return { status: 422, data: { message: "Please correct the highlighted fields.", errors: { debtorCode: "Debtor not found" } } };
+      }
+      const toPaise = (value: unknown) => Math.round(Number(value ?? 0) * 100);
+      const total = ["fareCommissionable", "nonCommissionableFare", "taxes", "airlineGst"].reduce((sum, key) => sum + toPaise(body[key]), 0);
+      const net = total + toPaise(body.handling);
+      const saved = {
+        invoiceNumber: `SI/2026-27/${String(mockSaleInvoices.length + 1).padStart(6, "0")}`,
+        invoiceDate: String(body.invoiceDate),
+        debtorCode: debtor.code,
+        debtorName: debtor.name,
+        netValue: (net / 100).toFixed(2),
+        status: "Pending",
+      };
+      mockSaleInvoices.push(saved);
+      return { status: 201, data: { ...saved, total: (total / 100).toFixed(2) } };
     },
   },
 
