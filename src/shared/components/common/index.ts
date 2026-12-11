@@ -19,7 +19,7 @@ export { FormField, type FormFieldProps, type FormFieldType } from "./FormField"
 export { DatePicker } from "./DatePicker";
 export { MultiSelect } from "./MultiSelect";
 export { AccountLookup } from "./AccountLookup";
-export { normalizeOptions, type FieldOption, type FieldOptionInput } from "./fieldOptions";
+export { normalizeOptions, optionLabel, type FieldOption, type FieldOptionInput } from "./fieldOptions";
 export { FormSection } from "./FormSection";
 export { FormShell, countErrors } from "./FormShell";
 export { MasterForm } from "./MasterForm";

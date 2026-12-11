@@ -3,6 +3,8 @@ import { Button } from "@/shared/components/ui/button";
 import { useSidebar } from "@/shared/components/ui/sidebar";
 import { appConfig } from "@/shared/constants";
 
+// Login session details displayed in the header.
+// shared/ does not use features/auth, so these details are passed through props.
 export type NavbarSession = {
   userName: string;
   financialYear: string | null;
@@ -14,8 +16,8 @@ type NavbarProps = {
   onSignOut: () => void;
 };
 
-// Sticky header : Shows the app name, mobile menu button,
-// financial year, location, user details, and Sign out button.
+// Sticky header: App name, mobile Menu button,
+// financial year, location, user name, and Sign out.
 export function Navbar({ session, onSignOut }: NavbarProps) {
   const { toggleSidebar } = useSidebar();
 
@@ -29,7 +31,6 @@ export function Navbar({ session, onSignOut }: NavbarProps) {
         size="sm"
         className="laptop:hidden"
         onClick={toggleSidebar}
-        aria-label="Toggle navigation"
       >
         <Menu />
         Menu

@@ -80,7 +80,11 @@ export function EditableDataGrid<T extends FieldValues>({
                   {column.header}
                 </TableHead>
               ))}
-              {editable && <TableHead className="w-12" aria-label="Row actions" />}
+              {editable && (
+                <TableHead className="w-12">
+                  <span className="sr-only">Row actions</span>
+                </TableHead>
+              )}
             </TableRow>
           </TableHeader>
           <TableBody>
