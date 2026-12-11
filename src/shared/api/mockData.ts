@@ -1,4 +1,5 @@
 import { ALL_PERMISSIONS, PERMISSIONS } from "@/shared/constants/permissions";
+import { ENDPOINTS } from "./apiEndpoints";
 import type { AuthUser, FinancialYear, LookupOption, MenuItem } from "@/shared/types";
 
 // =====================================================================
@@ -848,3 +849,128 @@ export const mockReceivedSeries: { airlineCode: string; prefix: string; from: nu
 
 // ===== Cab =====
 // (Phase 9 madhe Cab screens cha data)
+
+// ===== Phase 9 lookups =====
+export const mockBanks: LookupOption[] = [
+  { code: "HDFC", name: "HDFC Bank" },
+  { code: "ICICI", name: "ICICI Bank" },
+  { code: "SBI", name: "State Bank of India" },
+  { code: "AXIS", name: "Axis Bank" },
+];
+
+export const mockEmployees: LookupOption[] = [
+  { code: "E001", name: "Ravi Kumar" },
+  { code: "E002", name: "Neha Shah" },
+  { code: "E003", name: "Amit Patil" },
+  { code: "E004", name: "Sara Thomas" },
+];
+
+// Chart of accounts (Proposed sample; khari list SUN / backend kadun)
+export const mockAccounts: LookupOption[] = [
+  { code: "1001", name: "Cash in hand" },
+  { code: "1002", name: "HDFC Bank current account" },
+  { code: "1003", name: "ICICI Bank current account" },
+  { code: "2001", name: "Sundry debtors" },
+  { code: "2002", name: "Airline payable" },
+  { code: "3001", name: "Sales – airline tickets" },
+  { code: "3002", name: "Sales – cargo" },
+  { code: "4001", name: "Commission income" },
+  { code: "5001", name: "Bank charges" },
+  { code: "5002", name: "GST payable" },
+  { code: "5003", name: "TDS payable" },
+  { code: "5004", name: "Short and excess" },
+];
+
+// ===== Phase 9: screens che mock (generated list) =====
+// Pratyek screen: save (POST), list / report (GET), Get details, approve / reject.
+export type MockScreen = {
+  endpoint: keyof typeof ENDPOINTS;
+  prefix: string;
+  kind: "entry" | "report" | "approval";
+  columns?: [string, string][];
+  detailValues?: Record<string, unknown>;
+  importAwb?: boolean;
+};
+
+export const MOCK_SCREENS: MockScreen[] = [
+  {"endpoint": "mastersDebtorCreation", "prefix": "DC", "kind": "entry"},
+  {"endpoint": "mastersEmployeeAccess", "prefix": "EA", "kind": "entry", "detailValues": {"employeeName": "Ravi Kumar", "designation": "Manager", "location": "BOM", "reportingTo": "E001", "email": "accounts@example.com", "backLogDays": "10", "airlinesAccess": false, "cargoAccess": false, "featurePermissions": []}},
+  {"endpoint": "mastersZoneEntry", "prefix": "ZE", "kind": "entry"},
+  {"endpoint": "mastersDealEntry", "prefix": "DE", "kind": "entry", "columns": [["sector", "text"], ["classCarrier1", "text"], ["classCarrier2", "text"], ["classCarrier3", "text"], ["from", "date"], ["to", "date"], ["commission", "number"]]},
+  {"endpoint": "mastersDisableAccount", "prefix": "DA", "kind": "entry", "detailValues": {"type": "AGENT", "location": "BOM", "address": "Sample address", "city": "Mumbai", "pincode": "400001", "pan": "ABCDE1234F", "gstin": "27ABCDE1234F1Z5", "accountDisabled": false}},
+  {"endpoint": "mastersAirlineCreation", "prefix": "AC", "kind": "entry"},
+  {"endpoint": "mastersAirlineTaxes", "prefix": "AT", "kind": "entry", "columns": [["taxDescription", "text"]]},
+  {"endpoint": "mastersReissueCharges", "prefix": "RC", "kind": "entry", "columns": [["description", "text"], ["applicable", "select"], ["commissionablePercent", "number"]]},
+  {"endpoint": "mastersSunCodes", "prefix": "SC", "kind": "entry"},
+  {"endpoint": "mastersPsrReportingSetup", "prefix": "PRS", "kind": "entry"},
+  {"endpoint": "mastersPaidDueToCarrier", "prefix": "PDTC", "kind": "entry"},
+  {"endpoint": "mastersCargoRateTypes", "prefix": "CRT", "kind": "entry"},
+  {"endpoint": "airlinesTicketDetails", "prefix": "TD", "kind": "entry", "columns": [["from", "text"], ["to", "text"], ["class", "text"], ["airline", "text"], ["flightNumber", "text"], ["date", "date"], ["stopover", "text"]]},
+  {"endpoint": "airlinesReissueInvoice", "prefix": "RI", "kind": "entry", "columns": [["oldTicketNumber", "text"], ["couponNumber", "text"], ["sector", "text"]]},
+  {"endpoint": "airlinesRefundCreditNote", "prefix": "RCN", "kind": "entry", "columns": [["coupon", "text"], ["from", "text"], ["to", "text"], ["class", "text"], ["airline", "text"], ["flight", "text"]], "detailValues": {"date": "2026-11-20", "tourCode": "TC2026", "originalInvoice": "SI/2026-27/000012", "debtor": "AG0001", "passengerName": "Asha Rao", "fare": "18500.00", "commission": "925.00", "tax": "2350.50", "refundCharges": "1500.00"}},
+  {"endpoint": "airlinesRefundAdviceToHo", "prefix": "RATH", "kind": "entry", "columns": [["agent", "text"], ["airline", "text"], ["ticketNumber", "text"], ["passenger", "text"], ["creditNoteNumber", "text"], ["date", "date"], ["amount", "amount"]]},
+  {"endpoint": "airlinesCashReceipt", "prefix": "CR", "kind": "entry"},
+  {"endpoint": "airlinesBankReceipt", "prefix": "BR", "kind": "entry"},
+  {"endpoint": "cabServiceHertzInvoice", "prefix": "HI", "kind": "entry"},
+  {"endpoint": "cabServiceJetstarReceipt", "prefix": "JR", "kind": "entry"},
+  {"endpoint": "cabServiceJetstarRefund", "prefix": "JR", "kind": "entry"},
+  {"endpoint": "cabServiceMantoAirlineReceipt", "prefix": "MAR", "kind": "entry"},
+  {"endpoint": "airlinesCashPayment", "prefix": "CP", "kind": "entry"},
+  {"endpoint": "airlinesMcoCreditNote", "prefix": "MCN", "kind": "entry"},
+  {"endpoint": "airlinesPayInSlip", "prefix": "PS", "kind": "entry"},
+  {"endpoint": "airlinesDailyCollectionReport", "prefix": "DCR", "kind": "report", "columns": [["documentNumber", "text"], ["cash", "amount"], ["cheque", "amount"], ["card", "amount"]]},
+  {"endpoint": "airlinesPisSummary", "prefix": "PS", "kind": "report", "columns": [["location", "text"], ["opening", "amount"], ["receipt", "amount"], ["deposit", "amount"], ["closingBalance", "amount"]]},
+  {"endpoint": "airlinesChargeSlip", "prefix": "CS", "kind": "entry"},
+  {"endpoint": "airlinesChargeSlipDecline", "prefix": "CSD", "kind": "entry", "detailValues": {"voucherDate": "2026-11-20", "type": "SALE", "debtor": "AG0001", "cardReferenceMasked": "XXXX XXXX XXXX 4321", "approvalCode": "AP1234", "amount": "12500.00"}},
+  {"endpoint": "airlinesChequeDishonour", "prefix": "CD", "kind": "entry", "detailValues": {"voucherDate": "2026-11-20", "bankReceiptNumber": "BR/2026-27/000118", "bankReceiptDate": "2026-11-20", "chequeDate": "2026-11-20", "drawnOn": "HDFC", "debtor": "AG0001", "payInSlipBatch": "PIS-0042", "amount": "12500.00", "bankCharges": "118.00", "gst": "21.24"}},
+  {"endpoint": "airlinesChequeReturn", "prefix": "CR", "kind": "entry", "detailValues": {"voucherDate": "2026-11-20", "bankReceiptNumber": "BR/2026-27/000118", "bankReceiptDate": "2026-11-20", "chequeDate": "2026-11-20", "drawnOn": "HDFC", "debtor": "AG0001", "amount": "12500.00"}},
+  {"endpoint": "airlinesShortAndExcess", "prefix": "SAE", "kind": "entry"},
+  {"endpoint": "airlinesJournalVoucher", "prefix": "JV", "kind": "entry"},
+  {"endpoint": "airlinesPsrFinalization", "prefix": "PF", "kind": "entry"},
+  {"endpoint": "airlinesOrCommission", "prefix": "OC", "kind": "entry", "columns": [["ticketNumber", "text"], ["agent", "text"], ["fare", "amount"], ["orPercent", "number"], ["orAmount", "amount"]]},
+  {"endpoint": "airlinesGsaCalculation", "prefix": "GC", "kind": "entry", "columns": [["ticketNumber", "text"], ["tourCode", "text"], ["fareBasis", "text"], ["basic", "amount"], ["iata", "amount"], ["or", "amount"], ["gsaCommission", "amount"], ["location", "text"]]},
+  {"endpoint": "airlinesTdsCalculation", "prefix": "TC", "kind": "entry"},
+  {"endpoint": "airlinesSubsequentKnockOff", "prefix": "SKO", "kind": "entry", "columns": [["documentNumber", "text"], ["date", "date"], ["amount", "amount"], ["balance", "amount"]]},
+  {"endpoint": "airlinesAdhocDealApproval", "prefix": "ADA", "kind": "approval", "columns": [["sector", "text"], ["classCarrier", "text"], ["from", "date"], ["to", "date"], ["commission", "number"]]},
+  {"endpoint": "airlinesPaymentOfCreditNotes", "prefix": "POCN", "kind": "entry", "columns": [["airline", "text"], ["agent", "text"], ["ticketNumber", "text"], ["creditNote", "text"], ["date", "date"], ["amount", "amount"], ["location", "text"]]},
+  {"endpoint": "airlinesQuery", "prefix": "Q", "kind": "report", "columns": [["reference", "text"], ["description", "text"]]},
+  {"endpoint": "airlinesDataListing", "prefix": "DL", "kind": "report", "columns": [["document", "text"], ["date", "date"], ["agent", "text"], ["amount", "amount"]]},
+  {"endpoint": "airlinesPsrDownload", "prefix": "PD", "kind": "entry"},
+  {"endpoint": "airlinesPsrReport", "prefix": "PR", "kind": "report", "columns": [["ticketNumber", "text"], ["agent", "text"], ["airline", "text"], ["fare", "amount"], ["tax", "amount"], ["commission", "number"], ["netAmount", "amount"]]},
+  {"endpoint": "airlinesReprint", "prefix": "R", "kind": "report", "columns": [["documentNumber", "text"], ["date", "date"], ["documentType", "text"], ["party", "text"], ["amount", "amount"]]},
+  {"endpoint": "airlinesUpdations", "prefix": "U", "kind": "entry"},
+  {"endpoint": "airlinesParametricSetup", "prefix": "PS", "kind": "entry"},
+  {"endpoint": "airlinesIncentivePayable", "prefix": "IP", "kind": "entry", "columns": [["agent", "text"], ["airline", "text"], ["sales", "amount"], ["incentivePercent", "number"], ["incentive", "amount"]]},
+  {"endpoint": "cargoFortnightIncentiveReceivableRate", "prefix": "FIRR", "kind": "entry"},
+  {"endpoint": "cargoAwbInventoryReceiptAtHo", "prefix": "AIRA", "kind": "entry"},
+  {"endpoint": "cargoStockTransferToLocation", "prefix": "STTL", "kind": "entry"},
+  {"endpoint": "cargoStockTransferToIataAgent", "prefix": "STTI", "kind": "entry"},
+  {"endpoint": "cargoStockSurrender", "prefix": "SS", "kind": "entry"},
+  {"endpoint": "cargoStockSurrenderToAirline", "prefix": "SSTA", "kind": "entry"},
+  {"endpoint": "cargoAwbEntry", "prefix": "AE", "kind": "entry"},
+  {"endpoint": "cargoCsrToAirlines", "prefix": "CTA", "kind": "entry"},
+  {"endpoint": "cargoAdviceToHo", "prefix": "ATH", "kind": "entry", "columns": [["airline", "text"], ["agent", "text"], ["creditNote", "text"], ["date", "date"], ["amount", "amount"], ["accountCode", "text"]]},
+  {"endpoint": "cargoCashReceipt", "prefix": "CR", "kind": "entry"},
+  {"endpoint": "cargoBankReceipt", "prefix": "BR", "kind": "entry"},
+  {"endpoint": "cargoCashPayment", "prefix": "CP", "kind": "entry"},
+  {"endpoint": "cargoChequeDishonour", "prefix": "CD", "kind": "entry", "detailValues": {"voucherDate": "2026-11-20", "bankReceiptNumber": "BR/2026-27/000118", "bankReceiptDate": "2026-11-20", "chequeDate": "2026-11-20", "drawnOn": "HDFC", "debtor": "AG0001", "payInSlipBatch": "PIS-0042", "amount": "12500.00", "bankCharges": "118.00"}},
+  {"endpoint": "cargoPayInSlip", "prefix": "PS", "kind": "entry"},
+  {"endpoint": "cargoDailyCollectionReport", "prefix": "DCR", "kind": "report", "columns": [["documentNumber", "text"], ["agent", "text"], ["amount", "amount"]]},
+  {"endpoint": "cargoDataListing", "prefix": "DL", "kind": "report", "columns": [["reference", "text"], ["date", "date"], ["agent", "text"], ["amount", "amount"]]},
+  {"endpoint": "cargoIncentiveReceivable", "prefix": "IR", "kind": "entry", "columns": [["awb", "text"], ["date", "date"], ["agent", "text"], ["freight", "amount"], ["incentive", "amount"]]},
+  {"endpoint": "cargoIncentivePayable", "prefix": "IP", "kind": "entry", "columns": [["agent", "text"], ["airline", "text"], ["sales", "amount"], ["incentivePercent", "number"], ["incentive", "amount"]]},
+  {"endpoint": "cargoQuery", "prefix": "Q", "kind": "report", "columns": [["reference", "text"], ["description", "text"]]},
+  {"endpoint": "cargoReprint", "prefix": "R", "kind": "report", "columns": [["documentNumber", "text"], ["date", "date"], ["documentType", "text"], ["party", "text"], ["amount", "amount"]]},
+  {"endpoint": "cargoParametricSetup", "prefix": "PS", "kind": "entry"},
+  {"endpoint": "cargoUpdations", "prefix": "U", "kind": "entry"},
+  {"endpoint": "cargoSubsequentKnockOff", "prefix": "SKO", "kind": "entry", "columns": [["documentNumber", "text"], ["date", "date"], ["amount", "amount"], ["balance", "amount"]]},
+  {"endpoint": "cargoCassAwbEntry", "prefix": "CAE", "kind": "entry"},
+  {"endpoint": "cargoCargoChargesCorrectionAdvice", "prefix": "CCCA", "kind": "entry"},
+  {"endpoint": "cargoManifestEntry", "prefix": "ME", "kind": "entry", "columns": [["awbNumber", "text"], ["pieces", "number"], ["weight", "number"], ["origin", "text"], ["destination", "text"]]},
+  {"endpoint": "cargoImportAwb", "prefix": "IA", "kind": "entry", "importAwb": true},
+  {"endpoint": "cargoDeliveryOrderEntry", "prefix": "DOE", "kind": "entry", "detailValues": {"date": "2026-11-20", "manifestNumber": "MF-2026-0088", "agent": "AG0001", "airline": "AI", "consignee": "Sunrise Exports", "address": "Sample address", "gstin": "27ABCDE1234F1Z5", "arrivalFlight": "AI 302", "arrivalDate": "2026-11-20", "notify": "Sunrise Exports", "contents": "Machine parts", "description": "Sample description", "pieces": "10", "weight": "10", "freight": "12500.00", "charges": "12500.00", "gst": "21.24", "receiptType": "CASH", "bankDetails": "BAN-1001"}},
+  {"endpoint": "cargoAwbListView", "prefix": "ALV", "kind": "report", "columns": [["awb", "text"], ["airline", "text"], ["agent", "text"], ["date", "date"], ["weight", "number"]]},
+  {"endpoint": "cargoAwbReport", "prefix": "AR", "kind": "report", "columns": [["awb", "text"], ["airline", "text"], ["location", "text"], ["date", "date"], ["weight", "number"]]},
+  {"endpoint": "cargoPaymentOfAgentCreditNotes", "prefix": "POAC", "kind": "entry", "columns": [["agent", "text"], ["creditNote", "text"], ["date", "date"], ["amount", "amount"]]},
+];
+// ===== /Phase 9 =====

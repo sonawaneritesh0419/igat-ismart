@@ -5,4 +5,6 @@ export { useMenu, filterMenu } from "./useMenu";
 export { useDebounce } from "./useDebounce";
 export { useServerTable, type ServerTable, type ServerSort, type TableFilters } from "./useServerTable";
 export { useReportDownload, type DownloadKind } from "./useReportDownload";
-export { useLookup } from "./useLookup";
+export { useLookup, useSearchLookup } from "./useLookup";
+export { useEntryForm, fillFormValues, type EntryForm, type SavedEntry } from "./useEntryForm";
+export { useReportScreen } from "./useReportScreen";

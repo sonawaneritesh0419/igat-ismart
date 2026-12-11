@@ -1,7 +1,6 @@
-import { ScreenPlaceholder } from "@/shared/components/common";
+import { AirlineTaxesScreen } from "@/features/masters/master-data/airline-taxes";
 
-// This file contains no business logic; it only displays the screen.
-// Import the feature screen here once it is ready.
+// Page file madhe logic nahi; fakt Screen thevto (doc section 4, rule 3).
 export default function AirlineTaxesPage() {
-  return <ScreenPlaceholder routeId="masters.airline-taxes" />;
+  return <AirlineTaxesScreen />;
 }

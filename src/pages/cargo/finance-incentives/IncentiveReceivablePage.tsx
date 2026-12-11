@@ -1,7 +1,6 @@
-import { ScreenPlaceholder } from "@/shared/components/common";
+import { IncentiveReceivableScreen } from "@/features/cargo/finance-incentives/incentive-receivable";
 
-// This file contains no business logic; it only displays the screen.
-// Import the feature screen here once it is ready.
+// Page file madhe logic nahi; fakt Screen thevto (doc section 4, rule 3).
 export default function IncentiveReceivablePage() {
-  return <ScreenPlaceholder routeId="cargo.incentive-receivable" />;
+  return <IncentiveReceivableScreen />;
 }

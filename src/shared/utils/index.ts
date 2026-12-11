@@ -1,4 +1,4 @@
-export { cleanParams, fillPathParams, hasAllPermissions, hasAnyPermission, applyFieldErrors } from "./helpers";
+export { cleanParams, fillPathParams, hasAllPermissions, hasAnyPermission, applyFieldErrors, compactBody } from "./helpers";
 export { toApiDate, parseApiDate, isValidApiDate, formatDisplayDate, todayApiDate } from "./formatDate";
 export {
   isDecimalText,
@@ -7,6 +7,7 @@ export {
   sumAmounts,
   subtractAmounts,
   parseOptionalNumber,
+  multiplyAmount,
 } from "./number";
 export { formatAmount } from "./currency";
 export { downloadFile, fileNameFromDisposition } from "./downloadFile";
