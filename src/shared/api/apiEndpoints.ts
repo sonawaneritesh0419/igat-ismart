@@ -12,7 +12,10 @@ export const ENDPOINTS = {
   // Sidebar menu (doc section 5)
   menu: "/menu",
 
-  // Lookups: anek pages var vaparle jatat (TanStack Query ne cache)
+  // Home: Each card / chart has a separate API call (with its own loading and error state).
+  dashboardWidget: "/dashboard/widgets/:key",
+
+  // Lookups: Used across multiple pages (cached using TanStack Query).
   financialYears: "/lookups/financial-years",
   locations: "/lookups/locations",
   airlines: "/lookups/airlines",
@@ -30,7 +33,7 @@ export const ENDPOINTS = {
 
 
 
-  // ===== Phase 9: screens (generated list) =====
+  // ===== screens (generated list) =====
   mastersDebtorCreation: "/masters/debtor-creation",
   mastersEmployeeAccess: "/masters/employee-access",
   mastersEmployeeAccessDetails: "/masters/employee-access/details",
@@ -140,14 +143,14 @@ export const ENDPOINTS = {
   cargoPaymentOfAgentCreditNotesDetails: "/cargo/payment-of-agent-credit-notes/details",
   // ===== /Phase 9 =====
 
-  // Phase 7 demo (components showcase). Khare report screens aale ki he kadhun taka.
+  // Remove this when the actual report screens are added.
   demoReport: "/demo/report",
   demoReportPrint: "/demo/report/print",
   demoReportPdf: "/demo/report/pdf",
   demoReportExcel: "/demo/report/excel",
 } as const;
 
-// Ya URLs var 401 aala tar token refresh karaycha nahi (loop tala).
+// Do not refresh the token if these URLs return 401 (to prevent an infinite loop).
 export const AUTH_NO_REFRESH_URLS: readonly string[] = [
   ENDPOINTS.authLogin,
   ENDPOINTS.authRefresh,

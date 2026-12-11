@@ -11,12 +11,15 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       output: {
-        // Libraries are stored in separate files, so the browser can reuse cached libraries even when the app changes.
+        // Libraries vegalya files madhe: app badlala tari browser cache madhil libraries vaparto
         codeSplitting: {
           groups: [
-            { name: "vendor-react", test: /node_modules[\\/](react|react-dom|scheduler|react-router)[\\/]/ },
-            { name: "vendor-ui", test: /node_modules[\\/](@base-ui|@floating-ui|lucide-react|sonner|tailwind-merge|clsx|class-variance-authority)[\\/]/ },
-            { name: "vendor-data", test: /node_modules[\\/](@reduxjs|react-redux|redux|immer|reselect|@tanstack|axios|zod|react-hook-form|@hookform)[\\/]/ },
+            { name: "vendor-react", priority: 10, test: /node_modules[\\/](react|react-dom|scheduler|react-router)[\\/]/ },
+            { name: "vendor-ui", priority: 10, test: /node_modules[\\/](@base-ui|@floating-ui|lucide-react|sonner|tailwind-merge|clsx|class-variance-authority)[\\/]/ },
+            // Home che charts (Recharts aani tyachya d3 libraries) – fakt Home la lagtat.
+            // priority sarvat kami: React / Redux sarkhya libraries aadhi tyanchya group madhe jatat.
+            { name: "vendor-charts", priority: 1, test: /node_modules[\\/](recharts|d3-[a-z-]+|victory-vendor|react-is|es-toolkit|decimal\.js-light|eventemitter3|internmap|tiny-invariant)[\\/]/ },
+            { name: "vendor-data", priority: 10, test: /node_modules[\\/](@reduxjs|react-redux|redux|immer|reselect|use-sync-external-store|@tanstack|axios|zod|react-hook-form|@hookform)[\\/]/ },
           ],
         },
       },

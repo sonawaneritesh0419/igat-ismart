@@ -1,4 +1,4 @@
-export { appConfig } from "./appConfig";
+export { appConfig, DASHBOARD_KPIS, DASHBOARD_CHARTS, type DashboardWidgetConfig } from "./appConfig";
 export { MESSAGES } from "./messages";
 export { PERMISSIONS, ALL_PERMISSIONS, type Permission } from "./permissions";
 export {
