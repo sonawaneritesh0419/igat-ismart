@@ -3,7 +3,7 @@ import { cn } from "@/shared/lib/utils";
 
 export type StatusKind = "approved" | "pending" | "rejected" | "draft" | "legacy";
 
-// Status che rang variables.css madhun (doc section 3.10)
+// Status colors are taken from variables.css.
 const STYLES: Record<StatusKind, string> = {
   approved: "bg-(--status-approved-bg) text-(--status-approved-text)",
   pending: "bg-(--status-pending-bg) text-(--status-pending-text)",
@@ -20,7 +20,7 @@ const LABELS: Record<StatusKind, string> = {
   legacy: "Legacy",
 };
 
-// Backend kadun yenare shabd (udaharan "APPROVED", "active") status madhe badalto
+// Converts values received from the backend (for example, "APPROVED", "active") into a status.
 export function toStatusKind(value: string | null | undefined): StatusKind {
   const text = (value ?? "").trim().toLowerCase();
   if (["approved", "active", "posted", "completed", "paid"].includes(text)) return "approved";

@@ -5,12 +5,12 @@ import { FormShell, type FormShellProps } from "./FormShell";
 type TransactionFormProps<TInput extends FieldValues, TOutput = TInput> = FormShellProps<TInput, TOutput> & {
   // Line-items (EditableDataGrid) section
   lineItems?: ReactNode;
-  // Totals (FinancialSummary): desktop var ujvikade
+  // Totals (FinancialSummary): Displayed on the right side on desktop.
   summary?: ReactNode;
 };
 
-// Paise che screens (receipts, payments, notes, invoices) cha layout (doc section 8):
-// form sections -> line items -> totals
+// Layout for financial screens (receipts, payments, notes, invoices):
+// Form sections -> line items -> totals
 export function TransactionForm<TInput extends FieldValues, TOutput = TInput>({
   lineItems,
   summary,

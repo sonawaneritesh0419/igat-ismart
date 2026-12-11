@@ -3,14 +3,14 @@ import { useBlocker } from "react-router";
 import { MESSAGES } from "@/shared/constants";
 import { ConfirmDialog } from "./ConfirmDialog";
 
-// Badal save na karta page sodla tar vicharto (doc section 10, Forms).
-// Screen madhe: <UnsavedChangesGuard when={form.formState.isDirty && !saving} />
+// Asks for confirmation if the user tries to leave the page without saving changes.
+// In the screen: <UnsavedChangesGuard when={form.formState.isDirty && !saving} />
 export function UnsavedChangesGuard({ when }: { when: boolean }) {
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) => when && currentLocation.pathname !== nextLocation.pathname,
   );
 
-  // Browser tab band karne / reload
+  // Closing the browser tab / Reloading the page
   useEffect(() => {
     if (!when) return;
     const onBeforeUnload = (event: BeforeUnloadEvent) => {

@@ -29,7 +29,7 @@ type MultiSelectProps = {
 
 const MAX_BADGES = 3;
 
-// Anek nivadi (Airlines access, Feature permissions, City codes): Popover + Command + Badge (doc section 8)
+// Multi-select (Airlines access, Feature permissions, City codes): Popover + Command + Badge 
 export function MultiSelect({
   id,
   value,

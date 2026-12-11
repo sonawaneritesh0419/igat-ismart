@@ -2,14 +2,14 @@ import { Skeleton } from "@/shared/components/ui/skeleton";
 import { cn } from "@/shared/lib/utils";
 
 type SkeletonLoaderProps = {
-  // form: label + input grid; table: rows; card: kahi oli
+  // form: Label + input grid; table: Rows; card: A few lines.
   variant?: "form" | "table" | "card";
   rows?: number;
   columns?: number;
   className?: string;
 };
 
-// Pahilyanda data yetana form kiva table cha akar (doc section 15)
+// Shows the shape of the form or table while data is loading for the first time.
 export function SkeletonLoader({ variant = "form", rows, columns = 4, className }: SkeletonLoaderProps) {
   if (variant === "table") {
     const count = rows ?? 5;

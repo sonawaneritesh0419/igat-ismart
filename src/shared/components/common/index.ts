@@ -1,4 +1,4 @@
-// Level 2 components (doc section 8). Screens fakt yethun aani layout madhun import kartat.
+// Level 2 components. Screens should import components only from here or from the layout.
 export { LoadingSpinner } from "./LoadingSpinner";
 export { ErrorBoundary } from "./ErrorBoundary";
 export { ProtectedRoute } from "./ProtectedRoute";

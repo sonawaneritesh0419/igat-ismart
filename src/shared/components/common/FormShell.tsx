@@ -4,7 +4,7 @@ import { CircleAlert } from "lucide-react";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { cn } from "@/shared/lib/utils";
 
-// Errors kiti aahet (line-item grid madhil suddha) mojto
+// Counts the number of errors, including errors in the line-item grid.
 export function countErrors(errors: FieldErrors | undefined): number {
   if (!errors) return 0;
   let count = 0;
@@ -20,19 +20,19 @@ export function countErrors(errors: FieldErrors | undefined): number {
   return count;
 }
 
-// TInput: form madhil values; TOutput: Zod ne tapasun/badlun dilelya values
+// TInput: Form values; TOutput: Values validated or transformed by Zod.
 export type FormShellProps<TInput extends FieldValues, TOutput = TInput> = {
   form: UseFormReturn<TInput, unknown, TOutput>;
   formId: string;
-  // Fakt Zod niyam pass jhalyavar chalto (mag ConfirmDialog, mag API: doc section 8)
+  // Runs only after Zod validation passes (then ConfirmDialog, followed by API call).
   onValidSubmit: SubmitHandler<TOutput>;
-  // Save chalu astana sampurna form band (doc section 15)
+  // Disables the entire form while saving.
   disabled?: boolean;
   children: ReactNode;
   className?: string;
 };
 
-// MasterForm aani TransactionForm cha samaik bhag: <form>, error count, disabled
+// Common part shared by MasterForm and TransactionForm: <form>, error count, and disabled state.
 export function FormShell<TInput extends FieldValues, TOutput = TInput>({
   form,
   formId,

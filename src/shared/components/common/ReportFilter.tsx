@@ -5,17 +5,17 @@ import { FormSection } from "./FormSection";
 
 type ReportFilterProps = {
   title?: string;
-  // Show: filters lagu kara (form.handleSubmit(table.applyFilters))
+  // Show: Apply filters (form.handleSubmit(table.applyFilters))
   onShow: (event?: FormEvent<HTMLFormElement>) => void;
-  // Reset: filters aani result saaf (AWB list view)
+  // Reset: Clear filters and results (AWB list view)
   onReset?: () => void;
   showLabel?: string;
   loading?: boolean;
   children: ReactNode;
 };
 
-// Report / query pages che filters (doc section 8 aani 19.5): Card madhe filter fields,
-// khali Show (aani hava asel tar Reset). Downloads action bar madhe ReportDownloadButtons.
+// Filters for report / query pages : Filter fields inside a card,
+// with Show (and optional Reset) below. Downloads are handled by ReportDownloadButtons in the action bar.
 export function ReportFilter({ title = "Filters", onShow, onReset, showLabel = "Show", loading, children }: ReportFilterProps) {
   return (
     <form

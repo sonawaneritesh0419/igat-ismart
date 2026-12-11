@@ -6,18 +6,19 @@ import { Button } from "./Button";
 import { PermissionGate } from "./PermissionGate";
 
 type ReportDownloadButtonsProps = {
-  // Pratyek button cha swatacha API (shared/api/apiEndpoints.ts madhun)
+  // Each button has its own API endpoint (from shared/api/apiEndpoints.ts).
   endpoints: { print?: string; pdf?: string; excel?: string };
   filters: TableFilters;
   sort?: ServerSort;
-  // File che nav server ne dile nahi tar (extension shivay)
+  // Used when the server does not provide a file name (without extension).
   fileName?: string;
-  // Show dabanyapurvi download nako
+  // Do not allow downloads before clicking Show.
   disabled?: boolean;
 };
 
-// Print, PDF, Excel (doc section 7 aani 9): file server var banate, button fakt download karto.
-// Permission: Print = report:print, PDF aani Excel = report:export.
+
+// Print, PDF, Excel: The file is generated on the server; the button only downloads it.
+// Permission: Print = report:print, PDF and Excel = report:export.
 export function ReportDownloadButtons({ endpoints, filters, sort, fileName = "report", disabled }: ReportDownloadButtonsProps) {
   const { download, running } = useReportDownload();
   const params = { ...filters, sortBy: sort?.by, sortDir: sort?.dir };
