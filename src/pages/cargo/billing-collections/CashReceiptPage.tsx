@@ -1,7 +1,6 @@
-import { ScreenPlaceholder } from "@/shared/components/common";
+import { CashReceiptScreen } from "@/features/cargo/billing-collections/cash-receipt";
 
-// This file contains no business logic; it only displays the screen.
-// Import the feature screen here once it is ready.
+// Page file madhe logic nahi; fakt Screen thevto (doc section 4, rule 3).
 export default function CashReceiptPage() {
-  return <ScreenPlaceholder routeId="cargo.cash-receipt" />;
+  return <CashReceiptScreen />;
 }

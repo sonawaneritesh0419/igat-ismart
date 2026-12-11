@@ -1,1 +1,2 @@
-export {};
+// PIS summary: folder cha ekach public darvaja (doc section 4)
+export { PisSummaryScreen } from "./components/PisSummaryScreen";

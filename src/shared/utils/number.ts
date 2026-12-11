@@ -50,3 +50,15 @@ export function parseOptionalNumber(value: string | null | undefined): number | 
   const number = Number(value);
   return Number.isFinite(number) ? number : undefined;
 }
+
+// Rakkam x sankhya (udaharan Chargeable weight x Rate, Notes x Count). Paise madhe mojto.
+// quantity 3 decimals paryant (udaharan 12.5 kg); utar half-up.
+export function multiplyAmount(amount: string | null | undefined, quantity: string | null | undefined): string {
+  if (!isDecimalText(amount) || !isDecimalText(quantity)) return "0.00";
+  const [whole, fraction = ""] = quantity.trim().replace("-", "").split(".");
+  const qtyScaled = BigInt(whole) * 1000n + BigInt((fraction + "000").slice(0, 3) || "0");
+  const negative = quantity.trim().startsWith("-");
+  const product = toMinorUnits(amount) * qtyScaled;
+  const rounded = (product + (product >= 0n ? 500n : -500n)) / 1000n;
+  return fromMinorUnits(negative ? -rounded : rounded);
+}

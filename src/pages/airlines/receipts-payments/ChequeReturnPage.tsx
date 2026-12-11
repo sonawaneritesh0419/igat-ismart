@@ -1,7 +1,6 @@
-import { ScreenPlaceholder } from "@/shared/components/common";
+import { ChequeReturnScreen } from "@/features/airlines/receipts-payments/cheque-return";
 
-// This file contains no business logic; it only displays the screen.
-// Import the feature screen here once it is ready.
+// Page file madhe logic nahi; fakt Screen thevto (doc section 4, rule 3).
 export default function ChequeReturnPage() {
-  return <ScreenPlaceholder routeId="airlines.cheque-return" />;
+  return <ChequeReturnScreen />;
 }

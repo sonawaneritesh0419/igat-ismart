@@ -1,7 +1,6 @@
-import { ScreenPlaceholder } from "@/shared/components/common";
+import { StockTransferToLocationScreen } from "@/features/cargo/inventory-management/stock-transfer-to-location";
 
-// This file contains no business logic; it only displays the screen.
-// Import the feature screen here once it is ready.
+// Page file madhe logic nahi; fakt Screen thevto (doc section 4, rule 3).
 export default function StockTransferToLocationPage() {
-  return <ScreenPlaceholder routeId="cargo.stock-transfer-to-location" />;
+  return <StockTransferToLocationScreen />;
 }
