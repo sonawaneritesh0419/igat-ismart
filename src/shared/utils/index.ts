@@ -9,6 +9,6 @@ export {
   parseOptionalNumber,
   multiplyAmount,
 } from "./number";
-export { formatAmount } from "./currency";
+export { formatAmount, formatCompactAmount } from "./currency";
 export { downloadFile, fileNameFromDisposition } from "./downloadFile";
 export { v, PATTERNS, dateRangeRule, numberRangeRule, sameValueRule } from "./validators";

@@ -8,3 +8,4 @@ export { useReportDownload, type DownloadKind } from "./useReportDownload";
 export { useLookup, useSearchLookup } from "./useLookup";
 export { useEntryForm, fillFormValues, type EntryForm, type SavedEntry } from "./useEntryForm";
 export { useReportScreen } from "./useReportScreen";
+export { useDashboardWidget, type DashboardScope } from "./useDashboardWidget";
