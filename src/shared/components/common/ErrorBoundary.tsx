@@ -5,17 +5,17 @@ import { MESSAGES } from "@/shared/constants";
 
 type ErrorBoundaryProps = {
   children: ReactNode;
-  // false: Shows only in the page content area (inside AppLayout).
-  // true: Shows over the entire app.
+  // false: Displays only in the page content area (inside AppLayout).
+// true: Displays over the entire app.
   fullScreen?: boolean;
 };
 
 type ErrorBoundaryState = { hasError: boolean };
 
+// If a rendering error occurs, the app will not show a blank screen.
+// Instead, it displays an error message and a Reload button.
+// This helps developers debug errors and helps users understand that something went wrong.
 
-// If a render error occurs, the app won't show a blank screen.
-// It displays an error message and a Reload button.
-// This is useful for debugging and for users who might not understand the error message.
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   state: ErrorBoundaryState = { hasError: false };
 
@@ -24,7 +24,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-   // A logging service can be added here later.
+    // A logging service can be added here in the future.
     console.error("Unexpected render error", error, info.componentStack);
   }
 

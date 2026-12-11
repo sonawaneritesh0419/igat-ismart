@@ -4,7 +4,8 @@ import { MESSAGES } from "@/shared/constants";
 import { cn } from "@/shared/lib/utils";
 
 type EmptyStateProps = {
-  // "no-records": data nahi; "before-search": Show dabanyapurvi (doc section 15)
+  // "no-records": No data available.
+  // "before-search": Shown before clicking the Show button.
   kind?: "no-records" | "before-search";
   message?: string;
   icon?: LucideIcon;

@@ -4,22 +4,22 @@ import { formatAmount } from "@/shared/utils";
 
 export type SummaryRow = {
   label: string;
-  // Decimal text (udaharan "1234.50") kiva number
+  // Decimal value as text (for example, "1234.50") or as a number.
   value: string | number | null | undefined;
-  // true: Total / Net sathi motha aani varti resha
+  // true: Displays the Total / Net value in a larger font with a top border.
   emphasis?: boolean;
 };
 
 type FinancialSummaryProps = {
   title?: string;
   rows: SummaryRow[];
-  // true: ₹ chinha dakhva
+  // true: Displays the ₹ currency symbol.
   currency?: boolean;
   className?: string;
 };
 
-// Totals block (doc section 8): Fare, Tax, Commission, Net... Screen var dakhavla jato,
-// pan backend parat hisheb karto (doc section 10, rule 9).
+// Summary block: Displays Fare, Tax, Commission, Net, etc. on the screen.
+// The backend calculates these values again.
 export function FinancialSummary({ title = "Summary", rows, currency = true, className }: FinancialSummaryProps) {
   return (
     <Card className={cn("w-full tablet:max-w-sm", className)}>

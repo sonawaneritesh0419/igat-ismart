@@ -10,7 +10,8 @@ type ErrorStateProps = {
   className?: string;
 };
 
-// Load failed: message + Retry (doc section 15). 404 "Record not found" suddha ithech.
+// Handles loading errors by displaying an error message and a Retry button.
+// Also handles 404 errors, such as "Record not found".
 export function ErrorState({ message = MESSAGES.loadFailed, requestId, onRetry, className }: ErrorStateProps) {
   return (
     <div role="alert" className={cn("flex flex-col items-center justify-center gap-3 px-4 py-10 text-center", className)}>
