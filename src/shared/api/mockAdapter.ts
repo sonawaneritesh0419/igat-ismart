@@ -15,6 +15,11 @@ import {
   mockDebtors,
   mockReceivedSeries,
   mockSaleInvoices,
+  mockBanks,
+  mockEmployees,
+  mockAccounts,
+  MOCK_SCREENS,
+  type MockScreen,
   mockDemoReport,
   mockFinancialYears,
   mockLocations,
@@ -140,6 +145,136 @@ function demoReportFile(query: Record<string, string>, kind: "print" | "pdf" | "
   };
 }
 
+
+// ---- Phase 9: sarva screens sathi sample data (generated list varun) ----
+const PASSENGERS = ["Asha Rao", "Vikram Mehta", "Priya Nair", "John Mathew", "Fatima Khan"];
+const SECTORS = ["BOM-DEL", "DEL-BLR", "BOM-DXB", "BLR-SIN", "DEL-LHR"];
+
+function sampleCell(name: string, type: string, index: number): string {
+  const n = name.toLowerCase();
+  // Column pramane vegle akde (sagle columns sarkhe disu naye)
+  const seed = [...name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+  if (type === "amount") return ((((index + 1) * 7919 + seed * 613) % 900000) / 100 + 250).toFixed(2);
+  if (type === "date") return `2026-11-${String((index % 28) + 1).padStart(2, "0")}`;
+  if (type === "number") return String(((index * 37) % 90) + 5);
+  if (n.includes("agent") || n === "party" || n === "debtor") return mockAgents[index % mockAgents.length].name;
+  if (n.includes("airline") || n.startsWith("classcarrier")) return mockAirlines[index % mockAirlines.length].code;
+  if (n.includes("location")) return mockLocations[index % mockLocations.length].name;
+  if (n.includes("passenger")) return PASSENGERS[index % PASSENGERS.length];
+  if (n === "sector") return SECTORS[index % SECTORS.length];
+  if (n === "from") return SECTORS[index % SECTORS.length].slice(0, 3);
+  if (n === "to") return SECTORS[index % SECTORS.length].slice(4);
+  if (n.includes("ticket")) return `098${String(2400000000 + index * 7919).slice(0, 10)}`;
+  if (n === "awb") return `098-${String(10000000 + index * 731).slice(0, 8)}`;
+  if (n.includes("creditnote")) return `CN/2026-27/${String(100 + index).padStart(6, "0")}`;
+  if (n.includes("accountcode")) return mockAccounts[index % mockAccounts.length].code;
+  if (n === "class") return ["Y", "J", "F"][index % 3];
+  if (n === "documenttype") return ["Invoice", "Receipt", "Credit note"][index % 3];
+  if (n.includes("description")) return `Description ${index + 1}`;
+  if (n.includes("tourcode")) return `TC${2026 + (index % 5)}`;
+  if (n.includes("farebasis")) return ["YLOW", "JFLEX", "YSAVER"][index % 3];
+  if (n.includes("flight")) return `AI ${300 + index}`;
+  if (n.includes("coupon")) return String((index % 4) + 1);
+  return `${name.slice(0, 3).toUpperCase()}-${1001 + index}`;
+}
+
+const screenRows = new Map<string, Record<string, string>[]>();
+function rowsFor(screen: MockScreen, count = 57): Record<string, string>[] {
+  const cached = screenRows.get(screen.endpoint);
+  if (cached) return cached;
+  const rows = Array.from({ length: count }, (_, index) => {
+    const row: Record<string, string> = { id: `${screen.endpoint}-${index + 1}` };
+    for (const [name, type] of screen.columns ?? []) row[name] = sampleCell(name, type, index);
+    return row;
+  });
+  screenRows.set(screen.endpoint, rows);
+  return rows;
+}
+
+const savedCount = new Map<string, number>();
+function nextNumber(screen: MockScreen) {
+  const next = (savedCount.get(screen.endpoint) ?? 0) + 1;
+  savedCount.set(screen.endpoint, next);
+  return `${screen.prefix}/2026-27/${String(next).padStart(6, "0")}`;
+}
+
+function pagedRows(rows: Record<string, string>[], query: Record<string, string>) {
+  let result = rows;
+  const sortBy = query.sortBy;
+  if (sortBy && rows[0] && sortBy in rows[0]) {
+    const dir = query.sortDir === "desc" ? -1 : 1;
+    result = [...rows].sort((a, b) => {
+      const left = /^-?\d+(\.\d+)?$/.test(a[sortBy]) ? Number(a[sortBy]) : a[sortBy];
+      const right = /^-?\d+(\.\d+)?$/.test(b[sortBy]) ? Number(b[sortBy]) : b[sortBy];
+      return left < right ? -dir : left > right ? dir : 0;
+    });
+  }
+  const page = Math.max(1, Number(query.page) || 1);
+  const pageSize = Math.max(1, Number(query.pageSize) || 20);
+  return { items: result.slice((page - 1) * pageSize, page * pageSize), total: result.length };
+}
+
+function screenFile(screen: MockScreen, kind: "print" | "excel"): MockReply {
+  const rows = rowsFor(screen);
+  const names = (screen.columns ?? []).map(([name]) => name);
+  const csv = [names.join(","), ...rows.map((row) => names.map((name) => row[name]).join(","))].join("\n");
+  return {
+    status: 200,
+    data: new Blob([csv], { type: kind === "excel" ? "text/csv" : "text/plain" }),
+    headers: { "content-disposition": `attachment; filename="${screen.endpoint}-${kind}.${kind === "excel" ? "csv" : "txt"}"` },
+  };
+}
+
+function screenRoutes(): MockRoute[] {
+  const list: MockRoute[] = [];
+  const endpoints = ENDPOINTS as Record<string, string>;
+  for (const screen of MOCK_SCREENS) {
+    const url = endpoints[screen.endpoint];
+    // Save: nehmi 201 aani navin number (validation server var nantar)
+    list.push({
+      method: "POST",
+      path: url,
+      handler: ({ token, body }) => {
+        if (!userFromToken(token)) return unauthorized;
+        const data: Record<string, unknown> = { documentNumber: nextNumber(screen) };
+        if (screen.importAwb) data.remainingAwbs = String(Math.max(0, Number(body.remainingAwbs || body.totalAwbs || 1) - 1));
+        return { status: 201, data };
+      },
+    });
+    if (screen.kind !== "entry") {
+      list.push({ method: "GET", path: url, handler: ({ query }) => ({ status: 200, data: pagedRows(rowsFor(screen), query) }) });
+    }
+    if (endpoints[`${screen.endpoint}Print`]) {
+      list.push({ method: "GET", path: endpoints[`${screen.endpoint}Print`], handler: () => screenFile(screen, "print") });
+    }
+    if (endpoints[`${screen.endpoint}Excel`]) {
+      list.push({ method: "GET", path: endpoints[`${screen.endpoint}Excel`], handler: () => screenFile(screen, "excel") });
+    }
+    if (endpoints[`${screen.endpoint}Details`]) {
+      list.push({
+        method: "GET",
+        path: endpoints[`${screen.endpoint}Details`],
+        handler: () => ({
+          status: 200,
+          data: { values: screen.detailValues, rows: screen.columns ? rowsFor(screen, 6).slice(0, 6) : undefined },
+        }),
+      });
+    }
+    for (const action of ["Approve", "Reject", "CreditNotes"]) {
+      const actionUrl = endpoints[`${screen.endpoint}${action}`];
+      if (actionUrl) {
+        list.push({
+          method: "POST",
+          path: actionUrl,
+          handler: ({ token }) =>
+            userFromToken(token) ? { status: 200, data: { message: action === "CreditNotes" ? "6 credit notes generated." : "Done." } } : unauthorized,
+        });
+      }
+    }
+  }
+  return list;
+}
+
 // ---- Mock routes ----
 const routes: MockRoute[] = [
   // ===== Auth =====
@@ -239,6 +374,17 @@ const routes: MockRoute[] = [
     },
   },
   { method: "GET", path: ENDPOINTS.costCentres, handler: () => ({ status: 200, data: mockCostCentres }) },
+  { method: "GET", path: ENDPOINTS.banks, handler: () => ({ status: 200, data: mockBanks }) },
+  { method: "GET", path: ENDPOINTS.employees, handler: () => ({ status: 200, data: mockEmployees }) },
+  {
+    method: "GET",
+    path: ENDPOINTS.accounts,
+    handler: ({ query }) => {
+      const text = (query.search ?? "").toLowerCase();
+      const items = mockAccounts.filter((item) => !text || item.name.toLowerCase().includes(text) || item.code.includes(text));
+      return { status: 200, data: items };
+    },
+  },
 
   // ===== Airlines: Ticket inventory receipt (multipart) =====
   {
@@ -338,6 +484,9 @@ const routes: MockRoute[] = [
     }),
   },
 ];
+
+// Phase 9 screens che routes (MOCK_SCREENS varun)
+routes.push(...screenRoutes());
 
 // "/__mock__/error/:status" sarkhe path match karto
 function matchPath(pattern: string, path: string): Record<string, string> | null {

@@ -1,8 +1,6 @@
-import { ScreenPlaceholder } from "@/shared/components/common";
+import { GsaCalculationScreen } from "@/features/airlines/commissions-approvals/gsa-calculation";
 
-// This file contains no business logic; it only displays the screen (doc section 4, rule 3).
-// Import the feature screen here once it is ready.
-
+// Page file madhe logic nahi; fakt Screen thevto (doc section 4, rule 3).
 export default function GsaCalculationPage() {
-  return <ScreenPlaceholder routeId="airlines.gsa-calculation" />;
+  return <GsaCalculationScreen />;
 }

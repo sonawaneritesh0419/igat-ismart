@@ -1,4 +1,4 @@
-export type { BreadcrumbEntry, PageMeta, MenuItem, LookupOption } from "./common.types";
+export type { BreadcrumbEntry, PageMeta, MenuItem, LookupOption, SelectLookup, SearchLookup } from "./common.types";
 export type {
   HttpMethod,
   QueryValue,

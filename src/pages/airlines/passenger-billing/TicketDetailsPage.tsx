@@ -1,7 +1,6 @@
-import { ScreenPlaceholder } from "@/shared/components/common";
+import { TicketDetailsScreen } from "@/features/airlines/passenger-billing/ticket-details";
 
-// This file contains no business logic; it only displays the screen.
-// Import the feature screen here once it is ready.
+// Page file madhe logic nahi; fakt Screen thevto (doc section 4, rule 3).
 export default function TicketDetailsPage() {
-  return <ScreenPlaceholder routeId="airlines.ticket-details" />;
+  return <TicketDetailsScreen />;
 }

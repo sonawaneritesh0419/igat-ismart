@@ -24,11 +24,13 @@ import { normalizeOptions, type FieldOptionInput } from "./fieldOptions";
 import { MultiSelect } from "./MultiSelect";
 
 // =====================================================================
-// FormField: label, control aani error message ekatra (doc section 8).
-// Pratyek form madhil pratyek field hach vaparto:
-//   <FormField control={form.control} name="airlineCode" label="Airline"
-//              type="select" options={airlines} loading={airlinesLoading} required />
-// Zod che errors aani backend che field errors (form.setError) doghehi field khali yetat.
+// FormField: Combines the label, input control, and error message.
+// Used for every field in every form:
+//
+// <FormField control={form.control} name="airlineCode" label="Airline"
+//  type="select" options={airlines} loading={airlinesLoading} required />
+//
+// Both Zod validation errors and backend field errors (form.setError) are displayed below the field.
 // =====================================================================
 
 export type FormFieldType =
@@ -57,16 +59,16 @@ export type FormFieldProps<T extends FieldValues, TOut extends FieldValues = T> 
   loading?: boolean;
   disabled?: boolean;
   readOnly?: boolean;
-  // Label javal * dakhavto (niyam Zod madhe asto)
+  // Shows an asterisk (*) next to the label. Validation rules are defined in Zod.
   required?: boolean;
-  // true: purna olit (Address, Remarks sarkhe motha text)
+  // true: Makes the field take the full row width (for larger fields like Address and Remarks).
   wide?: boolean;
   maxLength?: number;
   autoComplete?: string;
-  // lookup: server search
+  // lookup: Searches data from the server.
   onSearch?: (text: string) => void;
   valueLabel?: string;
-  // date: maryada
+  // date: Date limits.
   minDate?: string;
   maxDate?: string;
   // file: kontya file chalatat (backend sangel: doc section 10, question 7)
@@ -138,7 +140,7 @@ export function FormField<T extends FieldValues, TOut extends FieldValues = T>({
           </>
         );
 
-        // Checkbox: label ujvikade, ek olit
+        // Checkbox: Displays the label on the left in the same row.
         if (type === "checkbox") {
           return (
             <Field orientation="horizontal" data-invalid={invalid} className={cn(wide && "col-span-full", className)}>
@@ -324,7 +326,7 @@ export function FormField<T extends FieldValues, TOut extends FieldValues = T>({
             break;
 
           default:
-            // text, number, amount: value nehmi text (doc section 10, rule 4)
+            // text, number, amount: The value is always stored as text.
             control = (
               <Input
                 id={id}

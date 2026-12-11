@@ -7,8 +7,7 @@ function isEmptyValue(value: QueryValue): boolean {
   return false;
 }
 
-
-// Removes empty, null, and undefined values from GET parameters.
+// GET parameters madhun rikami, null aani undefined values kadhto (doc section 10, rule 11).
 export function cleanParams(params: QueryParams | undefined): QueryParams | undefined {
   if (!params) return undefined;
   const result: QueryParams = {};
@@ -23,9 +22,7 @@ export function cleanParams(params: QueryParams | undefined): QueryParams | unde
   return Object.keys(result).length > 0 ? result : undefined;
 }
 
-
-// Replaces :code in the URL with the actual value, e.g. "/airlines/:code" becomes "/airlines/AI".
-
+// "/airlines/:code" madhe pathParams bharto: { code: "AI" } -> "/airlines/AI"
 export function fillPathParams(
   url: string,
   pathParams: Record<string, string | number> | undefined,
@@ -40,8 +37,8 @@ export function fillPathParams(
   });
 }
 
-// ---- Permission checks ----
-// An empty "needed" list allows every logged-in user.
+// ---- Permission checks (doc section 13) ----
+// Rikami "needed" list = login kelela pratyek user chalel.
 
 export function hasAllPermissions(userPermissions: readonly string[], needed: readonly string[]) {
   return needed.every((permission) => userPermissions.includes(permission));
@@ -63,4 +60,29 @@ export function applyFieldErrors(
     setError(name as never, { type: "server", message });
   }
   return entries.length;
+}
+
+// Form values -> API body (doc section 10, rule 1 aani 10): text trim, rikame fields kadhto,
+// line-items madhlya purna rikamya oli kadhto, aani `omit` madhle keys (calculated / generated) pathvat nahi.
+// VALIDATION nahi: fakt data swachha karto.
+export function compactBody(values: Record<string, unknown>, omit: readonly string[] = []): Record<string, unknown> {
+  const isBlank = (value: unknown) =>
+    value === undefined || value === null || (typeof value === "string" && value.trim() === "");
+  const clean = (value: unknown): unknown => {
+    if (typeof value === "string") return value.trim();
+    if (Array.isArray(value)) {
+      return value
+        .filter((item) =>
+          item && typeof item === "object" ? Object.values(item as object).some((cell) => !isBlank(cell)) : !isBlank(item),
+        )
+        .map((item) => (item && typeof item === "object" ? compactBody(item as Record<string, unknown>) : clean(item)));
+    }
+    return value;
+  };
+  const body: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(values)) {
+    if (omit.includes(key) || isBlank(value)) continue;
+    body[key] = clean(value);
+  }
+  return body;
 }

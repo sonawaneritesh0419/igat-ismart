@@ -1,7 +1,6 @@
-import { ScreenPlaceholder } from "@/shared/components/common";
+import { MantoAirlineReceiptScreen } from "@/features/cab-service/manto-airline-receipt";
 
-// This file contains no business logic; it only displays the screen.
-// Import the feature screen here once it is ready.
+// Page file madhe logic nahi; fakt Screen thevto (doc section 4, rule 3).
 export default function MantoAirlineReceiptPage() {
-  return <ScreenPlaceholder routeId="cab-service.manto-airline-receipt" />;
+  return <MantoAirlineReceiptScreen />;
 }
