@@ -16,15 +16,15 @@ export type ConfirmDialogProps = {
   message: string;
   confirmLabel?: string;
   cancelLabel?: string;
-  // Delete sarkhya dhokyachya kamasathi lal button
+  // Red button for risky actions like Delete.
   destructive?: boolean;
   loading?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 };
 
-// Dhokyachya kamapurvi "ho ki nahi" vicharto (doc section 7 aani 8):
-// Submit (paise), Cancel (badal asel tar), Approve, Generate credit note.
+// Asks the user to confirm before performing an important action:
+// Submit (payment), Cancel (if there are changes), Approve, Generate Credit Note.
 export function ConfirmDialog({
   open,
   title = MESSAGES.confirmTitle,

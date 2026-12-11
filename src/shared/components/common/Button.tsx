@@ -19,11 +19,14 @@ import { cn } from "@/shared/lib/utils";
 import { ConfirmDialog } from "./ConfirmDialog";
 
 // =====================================================================
-// Button: app madhil EKACH button (doc section 7 aani 8). Pages kadhich rang
-// nivadat nahit; variant ne rang aani default icon tharto.
-//   <Button variant="submit" label="Submit" type="submit" form={formId} loading={saving} />
-//   <Button variant="delete" label="Delete" confirm={{ title, message }} onClick={remove} />
-//   <Button variant="icon" icon={Pencil} tooltip="Edit row" onClick={edit} />
+// Button: The single shared button component used throughout the app.
+// Pages should never choose button colors directly.
+// The variant automatically defines the button color and default icon.
+//
+// Examples:
+// <Button variant="submit" label="Submit" type="submit" form={formId} loading={saving} />
+// <Button variant="delete" label="Delete" confirm={{ title, message }} onClick={remove} />
+// <Button variant="icon" icon={Pencil} tooltip="Edit row" onClick={edit} />
 // =====================================================================
 
 export type ButtonVariant =
@@ -43,7 +46,7 @@ export type ButtonVariant =
 
 type Look = "filled" | "outlined" | "danger" | "text" | "icon";
 
-// Variant map (doc section 8): look aani default icon
+// Variant map: Defines the button style and default icon.
 const VARIANTS: Record<ButtonVariant, { look: Look; icon?: LucideIcon; iconPosition?: "start" | "end" }> = {
   primary: { look: "filled" },
   submit: { look: "filled", icon: Check },
@@ -60,7 +63,7 @@ const VARIANTS: Record<ButtonVariant, { look: Look; icon?: LucideIcon; iconPosit
   text: { look: "text" },
 };
 
-// Class-variance map (Option A rang: variables.css madhun)
+// Class-variance map (Option A colors from variables.css).
 const buttonLook = cva("font-medium", {
   variants: {
     look: {
@@ -101,7 +104,7 @@ export type ButtonProps = {
   disabled?: boolean;
   tooltip?: string;
   type?: "button" | "submit" | "reset";
-  // <form id> sathi: button form chya baher (action bar) asla tari submit karto
+  // <form id>: Allows the button to submit a form even when it is outside the form (e.g. in the action bar).
   form?: string;
   fullWidth?: boolean;
   confirm?: { title?: string; message: string; confirmLabel?: string };
@@ -214,7 +217,7 @@ export function Button({
           onChange={(event) => {
             const files = Array.from(event.target.files ?? []);
             if (files.length > 0) onFilesSelected?.(files);
-            event.target.value = ""; // tich file parat nivadli tari chalte
+            event.target.value = "";   // Allows the same file to be selected again.
           }}
         />
       )}

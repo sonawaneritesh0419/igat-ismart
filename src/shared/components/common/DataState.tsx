@@ -9,7 +9,7 @@ type DataStateProps<T> = {
   loading: boolean;
   error?: unknown;
   onRetry?: () => void;
-  // Data rikama aahe ka? Default: rikami list kiva null
+  // Checks whether the data is empty. Default: an empty list or null.
   isEmpty?: (data: T) => boolean;
   skeleton?: "form" | "table" | "card" | ReactNode;
   empty?: ReactNode;
@@ -20,12 +20,18 @@ function defaultIsEmpty(data: unknown) {
   return Array.isArray(data) ? data.length === 0 : data === null || data === undefined;
 }
 
-// Loading, error, empty aani data yatun ek nivadto (doc section 15).
-// useApi chi state aani TanStack Query doghanna chalto:
-//   <DataState data={state.data} loading={state.loading} error={state.error} onRetry={reload}>
-//     {(rows) => <Table rows={rows} />}
-//   </DataState>
-// Juna data asel tar refetch chalu astana to tasach dakhavto (pandhra screen nahi).
+// =====================================================================
+// Selects one of the following states: loading, error, empty, or data.
+// Works with both useApi state and TanStack Query:
+//
+// <DataState data={state.data} loading={state.loading} error={state.error} onRetry={reload}>
+//   {(rows) => <Table rows={rows} />}
+// </DataState>
+//
+// If old data is available, it keeps showing while refetching.
+// This prevents the screen from becoming completely blank.
+// =====================================================================
+
 export function DataState<T>({ data, loading, error, onRetry, isEmpty, skeleton = "card", empty, children }: DataStateProps<T>) {
   const hasData = data !== null && data !== undefined;
 

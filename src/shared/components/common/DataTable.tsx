@@ -25,7 +25,7 @@ import { ErrorState } from "./ErrorState";
 import { SkeletonLoader } from "./SkeletonLoader";
 
 declare module "@tanstack/react-table" {
-  // Column var: meta: { align: "right" } (rakkam ujvikade)
+  // Column variable: meta: { align: "right" } (aligns the amount to the right).
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface ColumnMeta<TData extends RowData, TValue> {
     align?: "left" | "right" | "center";
@@ -36,9 +36,10 @@ const PAGE_SIZES = [10, 20, 50, 100];
 
 type DataTableProps<TRow> = {
   columns: ColumnDef<TRow, unknown>[];
-  // Server mode (lists, reports): paging, sort, filters server var (doc section 9)
+  // Server mode (lists, reports): Pagination, sorting, and filters are handled by the server.
   serverTable?: ServerTable<TRow>;
-  // Client mode: thode, aadhich aalele rows (udaharan Get details nantarcha result)
+  // Client mode: Used for small datasets that are already available on the frontend
+  // (for example, results displayed after clicking Get Details).
   data?: TRow[];
   loading?: boolean;
   emptyMessage?: string;
@@ -49,9 +50,12 @@ type DataTableProps<TRow> = {
   caption?: string;
 };
 
-// Table: TanStack Table + shadcn Table (doc section 8).
-// Loading, error, empty, "Choose filters and press Show" aani pudhcha page yetana
-// juna data + chhota spinner (doc section 15) sagla ithech.
+
+// Table: Uses TanStack Table with shadcn Table.
+// Handles all table states in one place:
+// Loading, error, empty, "Choose filters and press Show",
+// and showing old data with a small spinner while loading the next page.
+
 export function DataTable<TRow>({
   columns,
   serverTable,
@@ -68,7 +72,7 @@ export function DataTable<TRow>({
   const isLoading = isServer ? serverTable.loading : !!loading;
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
-  // Navin data aala ki nivad saaf
+  // Clear the selection when new data is loaded.
   useEffect(() => setRowSelection({}), [rows]);
 
   const allColumns = useMemo<ColumnDef<TRow, unknown>[]>(() => {
@@ -118,7 +122,7 @@ export function DataTable<TRow>({
     },
   });
 
-  // ---- States (doc section 15) ----
+  // ---- States ----
   let body: React.ReactNode = null;
   const hasRows = rows.length > 0;
   if (isServer && !serverTable.hasShown) {

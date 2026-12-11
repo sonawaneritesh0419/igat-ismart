@@ -15,12 +15,13 @@ type DocumentPreviewProps = {
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: string;
-  // Document cha content (receipt, invoice, credit note)
+  // Document content (receipt, invoice, credit note)
   children: ReactNode;
 };
 
-// Content ek lapavleli iframe madhe copy karun print karto: fakt document print hote,
-// app cha baki bhag nahi. App che CSS suddha copy hote, mhanje document tasach disto.
+// Copies the content into a hidden iframe and prints it.
+// Only the document is printed, not the rest of the app.
+// The app's CSS is also copied so the document looks the same.
 function printContent(element: HTMLElement, title: string) {
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
@@ -42,11 +43,11 @@ function printContent(element: HTMLElement, title: string) {
     frame.contentWindow?.print();
     setTimeout(() => frame.remove(), 1000);
   };
-  // CSS load hoil itka vel thamba
+  // Wait for the CSS to load before printing.
   setTimeout(run, 300);
 }
 
-// Print purvi document che preview (doc section 7: receipt-style screens che Print)
+// Shows a preview of the document before printing ( Print option for receipt-style screens).
 export function DocumentPreview({ open, onOpenChange, title, description, children }: DocumentPreviewProps) {
   const contentRef = useRef<HTMLDivElement>(null);
 

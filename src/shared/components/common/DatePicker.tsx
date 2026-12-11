@@ -8,7 +8,7 @@ import { formatDisplayDate, parseApiDate, toApiDate } from "@/shared/utils";
 
 type DatePickerProps = {
   id?: string;
-  // "2026-12-07" (rikama = taarikh nahi)
+  // "2026-12-07" (empty string = no date)
   value: string;
   onChange: (value: string) => void;
   onBlur?: () => void;
@@ -21,7 +21,8 @@ type DatePickerProps = {
   compact?: boolean;
 };
 
-// Taarikh nivadne: Popover + Calendar (doc section 8). Value nehmi year-month-day text.
+// Date picker using Popover + Calendar.
+// The value is always stored as text in year-month-day format.
 export function DatePicker({
   id,
   value,

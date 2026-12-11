@@ -23,33 +23,34 @@ import { DatePicker } from "./DatePicker";
 import { normalizeOptions, type FieldOptionInput } from "./fieldOptions";
 
 export type GridColumn = {
-  // Row madhil key (udaharan "sector")
+  // Key used for the row (for example, "sector").
   name: string;
   header: string;
   type?: "text" | "number" | "amount" | "date" | "select";
   options?: readonly FieldOptionInput[];
   placeholder?: string;
   readOnly?: boolean;
-  // px (udaharan 140); nasel tar auto
+  // Width in pixels (for example, 140). If not provided, width is automatic.
   width?: number;
 };
 
 type EditableDataGridProps<T extends FieldValues> = {
   control: Control<T>;
-  // Form madhil line-items array che nav (udaharan "lines")
+  // Name of the line-items array in the form (for example, "lines").
   name: ArrayPath<T>;
   columns: GridColumn[];
-  // "Add row" la navin rikami ol
+  // A new empty row ol to add when clicking "Add row".
   emptyRow: FieldArray<T, ArrayPath<T>>;
   addRowLabel?: string;
-  // Itkya olinkhali delete nako (default 0)
+  // Minimum number of rows. Rows cannot be deleted below this limit (default: 0).
   minRows?: number;
   readOnly?: boolean;
   disabled?: boolean;
 };
 
-// Line items je user type karto (22 screens): TanStack-style table + React Hook Form field array
-// (doc section 8 aani 10). Form 3 rikamya olinni suru hoto; rikami ol error nahi.
+// Line items entered by the user: Table-style layout + React Hook Form field array
+// The form starts with 3 empty rows.
+// Empty rows are not treated as validation errors.
 export function EditableDataGrid<T extends FieldValues>({
   control,
   name,
