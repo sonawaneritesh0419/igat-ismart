@@ -19,5 +19,19 @@ export const MESSAGES = {
   signedOutOtherTab: "You were signed out in another tab.",
 
   screenFailed: "This screen failed to load.",
+
+  // Lists, reports, downloads (doc section 15)
+  noRecords: "No records found.",
+  chooseFilters: "Choose filters and press Show.",
+  nothingToExport: "Nothing to export.",
+  loadFailed: "The data could not be loaded.",
+  savedSuccessfully: "Saved successfully.",
+
+  // Confirmations
+  confirmTitle: "Are you sure?",
+  discardTitle: "Discard changes?",
+  discardMessage: "You have unsaved changes. If you continue, they will be lost.",
+  leaveTitle: "Leave this page?",
+  leaveMessage: "You have unsaved changes. If you leave, they will be lost.",
   loading: "Loading…",
 } as const;

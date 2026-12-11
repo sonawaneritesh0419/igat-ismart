@@ -153,7 +153,9 @@ export function useApi() {
     [states],
   );
 
-  return useMemo(
+  // get, post... sthir (stable) aahet: state badalli tari tech function, mhanje
+  // useEffect madhe vaparle tari call punha-punha hot nahit.
+  const methods = useMemo(
     () => ({
       get: <TData = unknown>(key: string, request: ApiRequest) => run<TData>(key, "GET", request),
       post: <TData = unknown, TBody = unknown>(key: string, request: ApiRequest<TBody>) =>
@@ -167,12 +169,12 @@ export function useApi() {
       // request.method varun chalavto (method nasel tar GET)
       request: <TData = unknown, TBody = unknown>(key: string, request: ApiRequest<TBody>) =>
         run<TData, TBody>(key, request.method ?? "GET", request),
-      state,
-      stateOf,
-      cancel,
-      cancelAll,
-      reset,
     }),
-    [run, state, stateOf, cancel, cancelAll, reset],
+    [run],
+  );
+
+  return useMemo(
+    () => ({ ...methods, state, stateOf, cancel, cancelAll, reset }),
+    [methods, state, stateOf, cancel, cancelAll, reset],
   );
 }

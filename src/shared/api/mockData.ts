@@ -2,9 +2,13 @@ import { ALL_PERMISSIONS, PERMISSIONS } from "@/shared/constants/permissions";
 import type { AuthUser, FinancialYear, LookupOption, MenuItem } from "@/shared/types";
 
 // =====================================================================
+// mockData.ts: sampurna app cha mock data EKACH file madhe (doc section 11).
+// VITE_USE_MOCK=true asel tevha mockAdapter.ts ithun uttar deto.
+// Navin screen cha data tichya module chya heading khali joda.
 // =====================================================================
 
 // ===== Auth =====
+// Sarva mock users sathi password: demo123 (fakt mock mode madhe)
 export const MOCK_PASSWORD = "demo123";
 
 const OPERATOR_PERMISSIONS = [
@@ -51,6 +55,8 @@ export const mockFinancialYears: FinancialYear[] = [
 ];
 
 // ===== Menu =====
+// Sidebar cha sampurna menu (doc section 5): Home + 4 modules, 92 pages.
+// Path doc section 6 chya route table shi jultat.
 export const mockMenu: MenuItem[] = [
   {
     id: "home",
@@ -763,14 +769,41 @@ export const mockStockTypes: LookupOption[] = [
   { code: "MCO", name: "MCO" },
 ];
 
+export const mockAgents: LookupOption[] = Array.from({ length: 40 }, (_, index) => ({
+  code: `AG${String(index + 1).padStart(4, "0")}`,
+  name: ["Skyline Travels", "Blue Ocean Tours", "Metro Cargo", "Sunrise Holidays", "Global Freight"][index % 5] +
+    ` ${Math.floor(index / 5) + 1}`,
+}));
+
+// ===== Phase 7 demo report (components showcase) =====
+export type DemoReportRow = {
+  documentNumber: string;
+  date: string;
+  agent: string;
+  amount: string;
+  status: string;
+};
+
+const DEMO_STATUSES = ["Approved", "Pending", "Rejected", "Draft"];
+export const mockDemoReport: DemoReportRow[] = Array.from({ length: 137 }, (_, index) => {
+  const day = (index % 28) + 1;
+  return {
+    documentNumber: `DOC-${String(1001 + index)}`,
+    date: `2026-11-${String(day).padStart(2, "0")}`,
+    agent: mockAgents[index % mockAgents.length].name,
+    amount: (((index * 7919) % 250000) / 100 + 100).toFixed(2),
+    status: DEMO_STATUSES[index % DEMO_STATUSES.length],
+  };
+});
+
 // ===== Masters =====
-// (Masters & Common screens cha data)
+// (Phase 9 madhe Masters & Common screens cha data)
 
 // ===== Airlines =====
-// (Airlines screens cha data)
+// (Phase 8-9 madhe Airlines screens cha data)
 
 // ===== Cargo =====
-// (Cargo screens cha data)
+// (Phase 9 madhe Cargo screens cha data)
 
 // ===== Cab =====
-// (Cab screens cha data)
+// (Phase 9 madhe Cab screens cha data)
