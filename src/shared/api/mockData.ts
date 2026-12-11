@@ -796,11 +796,52 @@ export const mockDemoReport: DemoReportRow[] = Array.from({ length: 137 }, (_, i
   };
 });
 
+export const mockDebtors: (LookupOption & { classification: string })[] = [
+  ...mockAgents.slice(0, 25).map((agent) => ({ ...agent, classification: "AGENT" })),
+  ...["Tata Consultancy", "Infosys Travel Desk", "Reliance Corporate", "Wipro Travel", "HDFC Bank Admin"].map(
+    (name, index) => ({ code: `CO${String(index + 1).padStart(4, "0")}`, name, classification: "CORPORATE" }),
+  ),
+  { code: "WALKIN", name: "Walk-in customer", classification: "WALKIN" },
+];
+
+export const mockCostCentres: LookupOption[] = [
+  { code: "CC-HO", name: "Head Office" },
+  { code: "CC-BOM", name: "Mumbai Sales" },
+  { code: "CC-DEL", name: "Delhi Sales" },
+  { code: "CC-BLR", name: "Bengaluru Sales" },
+];
+
 // ===== Masters =====
 // (Phase 9 madhe Masters & Common screens cha data)
 
 // ===== Airlines =====
-// (Phase 8-9 madhe Airlines screens cha data)
+// Sale invoice: aadhiche invoices (list sathi). Navin save kelele yat jodle jatat.
+export type MockSaleInvoice = {
+  invoiceNumber: string;
+  invoiceDate: string;
+  debtorCode: string;
+  debtorName: string;
+  netValue: string;
+  status: string;
+};
+
+export const mockSaleInvoices: MockSaleInvoice[] = Array.from({ length: 45 }, (_, index) => {
+  const debtor = mockDebtors[index % mockDebtors.length];
+  return {
+    invoiceNumber: `SI/2026-27/${String(index + 1).padStart(6, "0")}`,
+    invoiceDate: `2026-11-${String((index % 28) + 1).padStart(2, "0")}`,
+    debtorCode: debtor.code,
+    debtorName: debtor.name,
+    netValue: (((index * 5231) % 900000) / 100 + 1500).toFixed(2),
+    status: ["Approved", "Pending", "Draft"][index % 3],
+  };
+});
+
+// Ticket inventory receipt: aadhi milaleli series (overlap tapasnyasathi)
+export const mockReceivedSeries: { airlineCode: string; prefix: string; from: number; to: number }[] = [
+  { airlineCode: "AI", prefix: "098", from: 1000, to: 1999 },
+  { airlineCode: "EK", prefix: "176", from: 5000, to: 5499 },
+];
 
 // ===== Cargo =====
 // (Phase 9 madhe Cargo screens cha data)
