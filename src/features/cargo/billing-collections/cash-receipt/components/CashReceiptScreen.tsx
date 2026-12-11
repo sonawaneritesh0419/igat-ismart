@@ -1,9 +1,9 @@
 import { Printer } from "lucide-react";
-import { Button, EntryDialogs, PermissionGate, SavedDocument } from "@/shared/components/common";
+import { Button, EntryDialogs, PermissionGate, SavedDocument, optionLabel } from "@/shared/components/common";
 import { PageContainer } from "@/shared/components/layout";
 import { PERMISSIONS } from "@/shared/constants";
 import { formatAmount, formatDisplayDate } from "@/shared/utils";
-import { FORM_ID, pageMeta } from "../constants/cashReceiptConstants";
+import { FORM_ID, TYPE_OPTIONS, pageMeta } from "../constants/cashReceiptConstants";
 import { useCashReceipt } from "../hooks/useCashReceipt";
 import { CashReceiptForm } from "./CashReceiptForm";
 
@@ -40,14 +40,14 @@ export function CashReceiptScreen() {
             number={saved.response.documentNumber}
             rows={[
               ["Voucher date", formatDisplayDate(saved.values.voucherDate)],
-              ["Airline", saved.values.airline],
-              ["Type", saved.values.type],
+              ["Airline", optionLabel(lookups.airlines.options, saved.values.airline)],
+              ["Type", optionLabel(TYPE_OPTIONS, saved.values.type)],
               ["Particulars", saved.values.particulars],
               ["Remarks", saved.values.remarks],
-              ["Debit account", saved.values.debitAccount],
-              ["Employee", saved.values.employee],
-              ["Credit account", saved.values.creditAccount],
-              ["Payer", saved.values.payer],
+              ["Debit account", optionLabel(lookups.accounts.options, saved.values.debitAccount)],
+              ["Employee", optionLabel(lookups.employees.options, saved.values.employee)],
+              ["Credit account", optionLabel(lookups.accounts.options, saved.values.creditAccount)],
+              ["Payer", optionLabel(lookups.agents.options, saved.values.payer)],
             ]}
             amounts={[
               { label: "Amount", value: saved.values.amount, emphasis: true },

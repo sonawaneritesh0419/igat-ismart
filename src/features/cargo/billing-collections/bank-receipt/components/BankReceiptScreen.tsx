@@ -1,9 +1,9 @@
 import { Printer } from "lucide-react";
-import { Button, EntryDialogs, PermissionGate, SavedDocument } from "@/shared/components/common";
+import { Button, EntryDialogs, PermissionGate, SavedDocument, optionLabel } from "@/shared/components/common";
 import { PageContainer } from "@/shared/components/layout";
 import { PERMISSIONS } from "@/shared/constants";
 import { formatAmount, formatDisplayDate } from "@/shared/utils";
-import { FORM_ID, pageMeta } from "../constants/bankReceiptConstants";
+import { FORM_ID, PAYMENT_TYPE_OPTIONS, TRANSACTION_TYPE_OPTIONS, pageMeta } from "../constants/bankReceiptConstants";
 import { useBankReceipt } from "../hooks/useBankReceipt";
 import { BankReceiptForm } from "./BankReceiptForm";
 
@@ -40,16 +40,16 @@ export function BankReceiptScreen() {
             number={saved.response.documentNumber}
             rows={[
               ["Voucher date", formatDisplayDate(saved.values.voucherDate)],
-              ["Airline", saved.values.airline],
-              ["Transaction type", saved.values.transactionType],
+              ["Airline", optionLabel(lookups.airlines.options, saved.values.airline)],
+              ["Transaction type", optionLabel(TRANSACTION_TYPE_OPTIONS, saved.values.transactionType)],
               ["Particulars", saved.values.particulars],
               ["Remarks", saved.values.remarks],
-              ["Payment type", saved.values.paymentType],
+              ["Payment type", optionLabel(PAYMENT_TYPE_OPTIONS, saved.values.paymentType)],
               ["Cheque or UTR number", saved.values.chequeOrUtrNumber],
               ["Date", formatDisplayDate(saved.values.date)],
-              ["Bank", saved.values.bank],
-              ["Debit account", saved.values.debitAccount],
-              ["Credit account", saved.values.creditAccount],
+              ["Bank", optionLabel(lookups.banks.options, saved.values.bank)],
+              ["Debit account", optionLabel(lookups.accounts.options, saved.values.debitAccount)],
+              ["Credit account", optionLabel(lookups.accounts.options, saved.values.creditAccount)],
             ]}
             amounts={[
               { label: "Amount", value: saved.values.amount, emphasis: true },

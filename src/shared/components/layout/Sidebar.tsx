@@ -3,7 +3,11 @@ import { Link, useLocation } from "react-router";
 import { ChevronRight, RotateCw, Search } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/shared/components/ui/collapsible";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/shared/components/ui/collapsible";
 import {
   Sidebar,
   SidebarContent,
@@ -31,6 +35,7 @@ import type { MenuItem } from "@/shared/types";
 // - "Find a screen" searches for page names across all modules.
 // - Closes the drawer automatically after selecting a page on mobile.
 // =====================================================================
+
 type Trail = { moduleId: string | null; categoryId: string | null };
 
 function isActivePath(path: string | undefined, pathname: string) {
@@ -43,7 +48,8 @@ function findTrail(items: MenuItem[], pathname: string): Trail {
     if (!item.children) continue;
     for (const child of item.children) {
       if (!child.children) {
-        if (isActivePath(child.path, pathname)) return { moduleId: item.id, categoryId: null };
+        if (isActivePath(child.path, pathname))
+          return { moduleId: item.id, categoryId: null };
         continue;
       }
       if (child.children.some((page) => isActivePath(page.path, pathname))) {
@@ -104,7 +110,9 @@ export function AppSidebar() {
 
   const toggleCategory = (id: string, open: boolean) => {
     setOpenCategories((current) =>
-      open ? [...current.filter((item) => item !== id), id] : current.filter((item) => item !== id),
+      open
+        ? [...current.filter((item) => item !== id), id]
+        : current.filter((item) => item !== id),
     );
   };
 
@@ -133,19 +141,26 @@ export function AppSidebar() {
     const open = searching || openCategories.includes(category.id);
     return (
       <SidebarMenuSubItem key={category.id}>
-        <Collapsible open={open} onOpenChange={(next) => toggleCategory(category.id, next)}>
+        <Collapsible
+          open={open}
+          onOpenChange={(next) => toggleCategory(category.id, next)}
+        >
           <SidebarMenuSubButton
             className={`${wrapClass} w-full font-medium`}
             render={<CollapsibleTrigger />}
           >
-            <span className="leading-snug whitespace-normal!">{category.label}</span>
+            <span className="leading-snug whitespace-normal!">
+              {category.label}
+            </span>
             <ChevronRight
               className={`ml-auto transition-transform ${open ? "rotate-90" : ""}`}
               aria-hidden="true"
             />
           </SidebarMenuSubButton>
           <CollapsibleContent>
-            <SidebarMenuSub className="mr-0 pr-0">{category.children.map(renderPageLink)}</SidebarMenuSub>
+            <SidebarMenuSub className="mr-0 pr-0">
+              {category.children.map(renderPageLink)}
+            </SidebarMenuSub>
           </CollapsibleContent>
         </Collapsible>
       </SidebarMenuSubItem>
@@ -175,8 +190,14 @@ export function AppSidebar() {
     const open = searching || openModule === item.id;
     return (
       <SidebarMenuItem key={item.id}>
-        <Collapsible open={open} onOpenChange={(next) => setOpenModule(next ? item.id : null)}>
-          <SidebarMenuButton render={<CollapsibleTrigger />} className="w-full font-medium">
+        <Collapsible
+          open={open}
+          onOpenChange={(next) => setOpenModule(next ? item.id : null)}
+        >
+          <SidebarMenuButton
+            render={<CollapsibleTrigger />}
+            className="w-full font-medium"
+          >
             <Icon />
             <span>{item.label}</span>
             <ChevronRight
@@ -185,7 +206,9 @@ export function AppSidebar() {
             />
           </SidebarMenuButton>
           <CollapsibleContent>
-            <SidebarMenuSub className="mr-0 pr-0">{item.children.map(renderCategory)}</SidebarMenuSub>
+            <SidebarMenuSub className="mr-0 pr-0">
+              {item.children.map(renderCategory)}
+            </SidebarMenuSub>
           </CollapsibleContent>
         </Collapsible>
       </SidebarMenuItem>
@@ -194,60 +217,71 @@ export function AppSidebar() {
 
   return (
     <Sidebar>
-      <SidebarHeader className="gap-3 border-b border-sidebar-border p-4">
-        <div>
-          <p className="text-lg font-bold text-sidebar-accent-foreground">{appConfig.productName}</p>
-          <p className="text-xs">{appConfig.companyName}</p>
-        </div>
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <SidebarInput
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Find a screen…"
-            aria-label="Find a screen"
-            className="bg-card pl-8 text-card-foreground"
-          />
-        </div>
-      </SidebarHeader>
+{/* Navigation landmark (accessibility): Screen readers identify this as "Main navigation". */}      <nav
+        aria-label="Main navigation"
+        className="flex min-h-0 flex-1 flex-col"
+      >
+        <SidebarHeader className="gap-3 border-b border-sidebar-border p-4">
+          <div>
+            <p className="text-lg font-bold text-sidebar-accent-foreground">
+              {appConfig.productName}
+            </p>
+            <p className="text-xs">{appConfig.companyName}</p>
+          </div>
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <SidebarInput
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Find a screen…"
+              aria-label="Find a screen"
+              className="bg-card pl-8 text-card-foreground"
+            />
+          </div>
+        </SidebarHeader>
 
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarMenu aria-label="Main menu">
-            {isLoading &&
-              Array.from({ length: 6 }, (_, index) => (
-                <SidebarMenuItem key={index}>
-                  <SidebarMenuSkeleton showIcon />
-                </SidebarMenuItem>
-              ))}
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarMenu>
+              {isLoading &&
+                Array.from({ length: 6 }, (_, index) => (
+                  <SidebarMenuItem key={index}>
+                    <SidebarMenuSkeleton showIcon />
+                  </SidebarMenuItem>
+                ))}
 
-            {isError && (
-              <li className="flex flex-col items-start gap-2 px-2 py-3 text-xs">
-                <span>The menu could not be loaded.</span>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="border-sidebar-border bg-transparent text-sidebar-foreground"
-                  onClick={() => void refetch()}
-                >
-                  <RotateCw />
-                  Retry
-                </Button>
-              </li>
-            )}
+              {isError && (
+                <li className="flex flex-col items-start gap-2 px-2 py-3 text-xs">
+                  <span>The menu could not be loaded.</span>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="border-sidebar-border bg-transparent text-sidebar-foreground"
+                    onClick={() => void refetch()}
+                  >
+                    <RotateCw />
+                    Retry
+                  </Button>
+                </li>
+              )}
 
-            {!isLoading && !isError && items.length === 0 && (
-              <li className="px-2 py-3 text-xs">No module available, contact your administrator.</li>
-            )}
+              {!isLoading && !isError && items.length === 0 && (
+                <li className="px-2 py-3 text-xs">
+                  No module available, contact your administrator.
+                </li>
+              )}
 
-            {!isLoading && !isError && visibleItems.map(renderTopItem)}
+              {!isLoading && !isError && visibleItems.map(renderTopItem)}
 
-            {searching && items.length > 0 && visibleItems.length === 0 && (
-              <li className="px-2 py-1.5 text-xs text-sidebar-foreground/70">No screen found</li>
-            )}
-          </SidebarMenu>
-        </SidebarGroup>
-      </SidebarContent>
+              {searching && items.length > 0 && visibleItems.length === 0 && (
+                <li className="px-2 py-1.5 text-xs text-sidebar-foreground/70">
+                  No screen found
+                </li>
+              )}
+            </SidebarMenu>
+          </SidebarGroup>
+        </SidebarContent>
+      </nav>
     </Sidebar>
   );
 }
