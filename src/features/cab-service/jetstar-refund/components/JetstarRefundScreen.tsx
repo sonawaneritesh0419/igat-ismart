@@ -1,5 +1,5 @@
 import { Printer } from "lucide-react";
-import { Button, EntryDialogs, PermissionGate, SavedDocument } from "@/shared/components/common";
+import { Button, EntryDialogs, PermissionGate, SavedDocument, optionLabel } from "@/shared/components/common";
 import { PageContainer } from "@/shared/components/layout";
 import { PERMISSIONS } from "@/shared/constants";
 import { formatAmount, formatDisplayDate } from "@/shared/utils";
@@ -42,7 +42,7 @@ export function JetstarRefundScreen() {
             rows={[
               ["Invoice number", saved.values.invoiceNumber],
               ["Voucher date", formatDisplayDate(saved.values.voucherDate)],
-              ["Received from", saved.values.receivedFrom],
+              ["Received from", optionLabel(lookups.agents.options, saved.values.receivedFrom)],
               ["PNR", saved.values.pnr],
               ["Sector", saved.values.sector],
               ["Particulars", saved.values.particulars],
