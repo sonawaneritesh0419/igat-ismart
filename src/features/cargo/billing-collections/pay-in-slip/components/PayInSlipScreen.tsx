@@ -1,9 +1,9 @@
 import { Banknote, Printer } from "lucide-react";
-import { Button, DenominationDialog, EntryDialogs, PermissionGate, SavedDocument } from "@/shared/components/common";
+import { Button, DenominationDialog, EntryDialogs, PermissionGate, SavedDocument, optionLabel } from "@/shared/components/common";
 import { PageContainer } from "@/shared/components/layout";
 import { PERMISSIONS } from "@/shared/constants";
 import { formatAmount } from "@/shared/utils";
-import { FORM_ID, pageMeta } from "../constants/payInSlipConstants";
+import { FORM_ID, CLEARING_TYPE_OPTIONS, DEPOSIT_TYPE_OPTIONS, DOCUMENT_TYPE_OPTIONS, pageMeta } from "../constants/payInSlipConstants";
 import { usePayInSlip } from "../hooks/usePayInSlip";
 import { PayInSlipForm } from "./PayInSlipForm";
 
@@ -41,10 +41,10 @@ export function PayInSlipScreen() {
             number={saved.response.documentNumber}
             rows={[
               ["Batch number", saved.values.batchNumber],
-              ["Deposit type", saved.values.depositType],
-              ["Document type", saved.values.documentType],
-              ["Clearing type", saved.values.clearingType],
-              ["Bank", saved.values.bank],
+              ["Deposit type", optionLabel(DEPOSIT_TYPE_OPTIONS, saved.values.depositType)],
+              ["Document type", optionLabel(DOCUMENT_TYPE_OPTIONS, saved.values.documentType)],
+              ["Clearing type", optionLabel(CLEARING_TYPE_OPTIONS, saved.values.clearingType)],
+              ["Bank", optionLabel(lookups.banks.options, saved.values.bank)],
             ]}
             amounts={[
               { label: "Amount", value: saved.values.amount, emphasis: true },

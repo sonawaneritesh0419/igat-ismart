@@ -80,11 +80,32 @@
 }
 
 /* Print : Hide the Header, Sidebar, and Action Bar. Display only the page content. */
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
 @media print {
   [data-slot="sidebar"],
   [data-print="hide"],
+  [data-sonner-toaster],
   .action-bar {
     display: none !important;
+  }
+/* No shadows or colors on paper; keep cards intact; repeat the table header on every page. */
+  [data-slot="card"] {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  thead {
+    display: table-header-group;
+  }
+  tr {
+    break-inside: avoid;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   [data-slot="sidebar-wrapper"],
   [data-slot="sidebar-inset"],

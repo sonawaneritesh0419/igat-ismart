@@ -1,9 +1,9 @@
 import { Printer } from "lucide-react";
-import { Button, EntryDialogs, PermissionGate, SavedDocument } from "@/shared/components/common";
+import { Button, EntryDialogs, PermissionGate, SavedDocument, optionLabel } from "@/shared/components/common";
 import { PageContainer } from "@/shared/components/layout";
 import { PERMISSIONS } from "@/shared/constants";
 import { formatAmount, formatDisplayDate } from "@/shared/utils";
-import { FORM_ID, pageMeta } from "../constants/cargoChargesCorrectionAdviceConstants";
+import { FORM_ID, RECEIPT_TYPE_OPTIONS, TYPE_OPTIONS, pageMeta } from "../constants/cargoChargesCorrectionAdviceConstants";
 import { useCargoChargesCorrectionAdvice } from "../hooks/useCargoChargesCorrectionAdvice";
 import { calculateCargoChargesCorrectionAdvice } from "../utils/cargoChargesCorrectionAdviceHelpers";
 import { CargoChargesCorrectionAdviceForm } from "./CargoChargesCorrectionAdviceForm";
@@ -41,12 +41,12 @@ export function CargoChargesCorrectionAdviceScreen() {
             number={saved.response.documentNumber}
             rows={[
               ["Date", formatDisplayDate(saved.values.date)],
-              ["Type", saved.values.type],
+              ["Type", optionLabel(TYPE_OPTIONS, saved.values.type)],
               ["Particulars", saved.values.particulars],
               ["AWB number", saved.values.awbNumber],
-              ["Debit account", saved.values.debitAccount],
-              ["Credit account", saved.values.creditAccount],
-              ["Receipt type", saved.values.receiptType],
+              ["Debit account", optionLabel(lookups.accounts.options, saved.values.debitAccount)],
+              ["Credit account", optionLabel(lookups.accounts.options, saved.values.creditAccount)],
+              ["Receipt type", optionLabel(RECEIPT_TYPE_OPTIONS, saved.values.receiptType)],
             ]}
             amounts={[
               { label: "Amount", value: saved.values.amount, emphasis: true },

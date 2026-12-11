@@ -22,7 +22,7 @@ export default function DashboardPage() {
       <WorkspaceSwitcher />
       <ModuleCards />
 
-      <section aria-label="Key figures" className="grid gap-4 tablet:grid-cols-2 desktop:grid-cols-4">
+      <section aria-label="Key figures" className="grid items-start gap-4 tablet:grid-cols-2 desktop:grid-cols-4">
         {DASHBOARD_KPIS.map((kpi) => (
           <PermissionGate key={kpi.key} permission={kpi.permission ?? []}>
             <KpiCard widgetKey={kpi.key} title={kpi.title} icon={KPI_ICONS[kpi.key]} scope={scope} />

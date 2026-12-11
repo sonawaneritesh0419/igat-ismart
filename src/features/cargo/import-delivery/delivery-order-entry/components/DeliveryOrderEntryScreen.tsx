@@ -1,9 +1,9 @@
 import { Printer, Search } from "lucide-react";
-import { Button, EntryDialogs, PermissionGate, SavedDocument } from "@/shared/components/common";
+import { Button, EntryDialogs, PermissionGate, SavedDocument, optionLabel } from "@/shared/components/common";
 import { PageContainer } from "@/shared/components/layout";
 import { PERMISSIONS } from "@/shared/constants";
 import { formatAmount, formatDisplayDate } from "@/shared/utils";
-import { FORM_ID, pageMeta } from "../constants/deliveryOrderEntryConstants";
+import { FORM_ID, RECEIPT_TYPE_OPTIONS, pageMeta } from "../constants/deliveryOrderEntryConstants";
 import { useDeliveryOrderEntry } from "../hooks/useDeliveryOrderEntry";
 import { calculateDeliveryOrderEntry } from "../utils/deliveryOrderEntryHelpers";
 import { DeliveryOrderEntryForm } from "./DeliveryOrderEntryForm";
@@ -44,8 +44,8 @@ export function DeliveryOrderEntryScreen() {
               ["AWB number", saved.values.awbNumber],
               ["Date", formatDisplayDate(saved.values.date)],
               ["Manifest number", saved.values.manifestNumber],
-              ["Agent", saved.values.agent],
-              ["Airline", saved.values.airline],
+              ["Agent", optionLabel(lookups.agents.options, saved.values.agent)],
+              ["Airline", optionLabel(lookups.airlines.options, saved.values.airline)],
               ["Consignee", saved.values.consignee],
               ["Address", saved.values.address],
               ["GSTIN", saved.values.gstin],
@@ -56,7 +56,7 @@ export function DeliveryOrderEntryScreen() {
               ["Description", saved.values.description],
               ["Pieces", saved.values.pieces],
               ["Weight", saved.values.weight],
-              ["Receipt type", saved.values.receiptType],
+              ["Receipt type", optionLabel(RECEIPT_TYPE_OPTIONS, saved.values.receiptType)],
               ["Bank details", saved.values.bankDetails],
             ]}
             amounts={[

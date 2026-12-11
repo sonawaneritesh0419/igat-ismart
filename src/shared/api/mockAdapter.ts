@@ -29,14 +29,54 @@ import {
 } from "./mockData";
 
 // =====================================================================
-// mockAdapter: VITE_USE_MOCK=true asel tevha Axios ya adapter kadun uttar gheto
-// (doc section 11). Interceptors (token, errors, 204) mock mode madhe suddha chaltat.
-// Jya endpoint cha mock nahi, to request aaplya-aap real server kade jato.
+// mockAdapter: When VITE_USE_MOCK=true, Axios gets responses from this adapter. 
+// Interceptors (token, errors, 204) also work in mock mode.
+// Endpoints without mock handlers automatically send requests to the real server.
 // =====================================================================
 
 const MOCK_DELAY_MS = 400;
-// Mock mode madhe "refresh cookie" chi nakkal (khari cookie sarva tabs madhe share hote,
-// mhanun localStorage). Fakt mock sathi; khara token nahi.
+
+// ---- Test different states (mock mode only) ----
+// In the browser console:
+//   localStorage.setItem("ismart-mock-fail", "dashboard|daily-collection")  -> Returns a 500 error for this URL
+//   localStorage.setItem("ismart-mock-empty", "lookups/banks|data-listing") -> Returns empty data ("no data")
+//   localStorage.setItem("ismart-mock-delay", "3000")                       -> Shows a 3-second loading state
+// To disable: localStorage.removeItem("ismart-mock-fail") (same for the others)
+
+function mockSetting(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function matchesSetting(key: string, path: string): boolean {
+  const pattern = mockSetting(key);
+  if (!pattern) return false;
+  try {
+    return new RegExp(pattern).test(path);
+  } catch {
+    return path.includes(pattern);
+  }
+}
+
+//  Empty data: list -> [], paged -> { items: [], total: 0 }, chart -> points: []
+function emptyLike(data: unknown): unknown {
+  if (Array.isArray(data)) return [];
+  if (data && typeof data === "object") {
+    const record = data as Record<string, unknown>;
+    if ("items" in record) return { ...record, items: [], total: 0 };
+    if ("points" in record) return { ...record, points: [] };
+    if ("rows" in record || "values" in record) return { rows: [] };
+  }
+  return null;
+}
+
+// Simulates a "refresh cookie" in mock mode (real cookies are shared across all tabs,
+// so localStorage is used). Only for mock mode; no real token is used.
+// storage unavailable (for example, in tests) – mock session is not stored
+
 const MOCK_SESSION_KEY = "ismart-mock-session";
 
 type MockReply = { status: number; data?: unknown; headers?: Record<string, string> };
@@ -51,7 +91,7 @@ type MockRoute = { method: string; path: string; handler: MockHandler };
 
 // ---- Helpers ----
 function readBody(data: unknown): Record<string, unknown> {
-  // Multipart (file sobat): FormData madhil values
+  // Multipart (with file): Values from FormData
   if (typeof FormData !== "undefined" && data instanceof FormData) {
     const result: Record<string, unknown> = {};
     data.forEach((value, key) => {
@@ -97,7 +137,7 @@ function writeSession(userId: string | null) {
     if (userId) localStorage.setItem(MOCK_SESSION_KEY, userId);
     else localStorage.removeItem(MOCK_SESSION_KEY);
   } catch {
-    // storage nahi (udaharan test) – mock session fakt memory madhe nahi rahat
+    // storage unavailable (for example, in tests) – mock session is not stored
   }
 }
 
@@ -132,7 +172,7 @@ function demoReportPage(query: Record<string, string>) {
   return { items: rows.slice((page - 1) * pageSize, page * pageSize), total: rows.length };
 }
 
-// Mock file: khari file server banavel. Ithe chhoti CSV / text file.
+// Mock file: The real server generates the actual file. Here, a small CSV / text file is generated.
 function demoReportFile(query: Record<string, string>, kind: "print" | "pdf" | "excel"): MockReply {
   const rows = demoReportRows(query);
   if (rows.length === 0) return { status: 204 };
@@ -146,13 +186,13 @@ function demoReportFile(query: Record<string, string>, kind: "print" | "pdf" | "
 }
 
 
-// ---- Phase 9: sarva screens sathi sample data (generated list varun) ----
+// ---- Sample data for all screens (generated from the list) ----
 const PASSENGERS = ["Asha Rao", "Vikram Mehta", "Priya Nair", "John Mathew", "Fatima Khan"];
 const SECTORS = ["BOM-DEL", "DEL-BLR", "BOM-DXB", "BLR-SIN", "DEL-LHR"];
 
 function sampleCell(name: string, type: string, index: number): string {
   const n = name.toLowerCase();
-  // Column pramane vegle akde (sagle columns sarkhe disu naye)
+ // Different values for each column (so all columns do not look the same)
   const seed = [...name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
   if (type === "amount") return ((((index + 1) * 7919 + seed * 613) % 900000) / 100 + 250).toFixed(2);
   if (type === "date") return `2026-11-${String((index % 28) + 1).padStart(2, "0")}`;
@@ -230,7 +270,7 @@ function screenRoutes(): MockRoute[] {
   const endpoints = ENDPOINTS as Record<string, string>;
   for (const screen of MOCK_SCREENS) {
     const url = endpoints[screen.endpoint];
-    // Save: nehmi 201 aani navin number (validation server var nantar)
+   // Save: Always returns 201 with a new number (server-side validation will be added later)
     list.push({
       method: "POST",
       path: url,
@@ -276,7 +316,7 @@ function screenRoutes(): MockRoute[] {
 }
 
 
-// ---- // Home widgets (different figures based on financial year / location). ----
+// ---- Home widgets (different values based on financial year / location) ---- ----
 function dashboardWidget(key: string, query: Record<string, string>): MockReply {
   const seed = [...`${query.financialYear ?? ""}|${query.location ?? ""}`].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
   const amount = (base: number, step: number) => (base + ((seed * step) % 97) * 1375.5).toFixed(2);
@@ -522,13 +562,13 @@ const routes: MockRoute[] = [
     },
   },
 
-  // ===== Phase 7 demo report: paging, sort aani filter server var =====
+  // ===== demo report: Paging, sorting, and filtering are handled by the server =====
   { method: "GET", path: ENDPOINTS.demoReport, handler: ({ query }) => ({ status: 200, data: demoReportPage(query) }) },
   { method: "GET", path: ENDPOINTS.demoReportPrint, handler: ({ query }) => demoReportFile(query, "print") },
   { method: "GET", path: ENDPOINTS.demoReportPdf, handler: ({ query }) => demoReportFile(query, "pdf") },
   { method: "GET", path: ENDPOINTS.demoReportExcel, handler: ({ query }) => demoReportFile(query, "excel") },
 
-  // ===== Testing: kontahi error code tapasnyasathi, udaharan GET /__mock__/error/500 =====
+  // ===== Testing: Test any error code, for example GET /__mock__/error/500 =====
   {
     method: "GET",
     path: "/__mock__/error/:status",
@@ -539,10 +579,10 @@ const routes: MockRoute[] = [
   },
 ];
 
-// Phase 9 screens che routes (MOCK_SCREENS varun)
+//  Add routes screens (from MOCK_SCREENS)
 routes.push(...screenRoutes());
 
-// "/__mock__/error/:status" sarkhe path match karto
+// Matches paths such as "/__mock__/error/:status"
 function matchPath(pattern: string, path: string): Record<string, string> | null {
   const patternParts = pattern.split("/").filter(Boolean);
   const pathParts = path.split("/").filter(Boolean);
@@ -565,7 +605,7 @@ function requestPath(config: InternalAxiosRequestConfig): string {
   return path.startsWith("/") ? path : `/${path}`;
 }
 
-// GET query params (axios config.params + URL madhil ?a=b)
+// GET query params (Axios config.params + ?a=b from the URL)
 function readQuery(config: InternalAxiosRequestConfig): Record<string, string> {
   const result: Record<string, string> = {};
   const url = config.url ?? "";
@@ -607,22 +647,32 @@ export async function mockAdapter(
     }
   }
 
-  // Mock nahi: real server kade (doc section 11, point 4)
+  // Mock not found: Send the request to the real server
   if (!found) return realAdapter(config);
 
   const signal = config.signal as AbortSignal | undefined;
+  // No delay for login / session requests (only screen loading needs to be tested)
+  const delaySetting = path.startsWith("/auth/") ? 0 : Number(mockSetting("ismart-mock-delay"));
   try {
-    await wait(MOCK_DELAY_MS, signal);
+    await wait(Number.isFinite(delaySetting) && delaySetting > 0 ? delaySetting : MOCK_DELAY_MS, signal);
   } catch {
     throw new CanceledError(undefined, undefined, config);
   }
 
-  const reply = found.route.handler({
+  let reply = found.route.handler({
     body: readBody(config.data),
     params: found.params,
     query: readQuery(config),
     token: readToken(config),
   });
+  //  Auth requests never fail or return empty data (otherwise login will not work)
+  if (!path.startsWith("/auth/") && method === "GET") {
+    if (matchesSetting("ismart-mock-fail", path)) {
+      reply = { status: 500, data: { message: "Mock server error (ismart-mock-fail)." } };
+    } else if (matchesSetting("ismart-mock-empty", path) && reply.status === 200) {
+      reply = { status: 200, data: emptyLike(reply.data) };
+    }
+  }
 
   const response: AxiosResponse = {
     data: reply.data ?? "",

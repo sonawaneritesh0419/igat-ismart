@@ -1,9 +1,9 @@
 import { Printer } from "lucide-react";
-import { Button, EntryDialogs, PermissionGate, SavedDocument } from "@/shared/components/common";
+import { Button, EntryDialogs, PermissionGate, SavedDocument, optionLabel } from "@/shared/components/common";
 import { PageContainer } from "@/shared/components/layout";
 import { PERMISSIONS } from "@/shared/constants";
 import { formatAmount, formatDisplayDate } from "@/shared/utils";
-import { FORM_ID, pageMeta } from "../constants/mcoCreditNoteConstants";
+import { FORM_ID, MCO_TYPE_OPTIONS, pageMeta } from "../constants/mcoCreditNoteConstants";
 import { useMcoCreditNote } from "../hooks/useMcoCreditNote";
 import { calculateMcoCreditNote } from "../utils/mcoCreditNoteHelpers";
 import { McoCreditNoteForm } from "./McoCreditNoteForm";
@@ -41,9 +41,9 @@ export function McoCreditNoteScreen() {
             number={saved.response.documentNumber}
             rows={[
               ["Date", formatDisplayDate(saved.values.date)],
-              ["MCO type", saved.values.mcoType],
+              ["MCO type", optionLabel(MCO_TYPE_OPTIONS, saved.values.mcoType)],
               ["MCO number", saved.values.mcoNumber],
-              ["Debtor", saved.values.debtor],
+              ["Debtor", optionLabel(lookups.agents.options, saved.values.debtor)],
               ["Passenger name", saved.values.passengerName],
               ["Ticket number", saved.values.ticketNumber],
               ["Remarks", saved.values.remarks],

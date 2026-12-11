@@ -180,11 +180,11 @@ export function DataTable<TRow>({
                         >
                           {content}
                           {active === "asc" ? (
-                            <ArrowUp className="size-3.5" aria-hidden="true" />
+                            <ArrowUp className="size-3.5 print:hidden" aria-hidden="true" />
                           ) : active === "desc" ? (
-                            <ArrowDown className="size-3.5" aria-hidden="true" />
+                            <ArrowDown className="size-3.5 print:hidden" aria-hidden="true" />
                           ) : (
-                            <ArrowUpDown className="size-3.5 opacity-40" aria-hidden="true" />
+                            <ArrowUpDown className="size-3.5 print:hidden opacity-40" aria-hidden="true" />
                           )}
                         </button>
                       ) : (
@@ -220,7 +220,7 @@ export function DataTable<TRow>({
       </div>
 
       {isServer && serverTable.hasShown && serverTable.total > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
+        <div data-print="hide" className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
           <div className="flex items-center gap-2">
             <span>Rows per page</span>
             <Select
