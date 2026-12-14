@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { apiClient, toApiError } from "@/shared/api";
 import { MESSAGES } from "@/shared/constants";
-import type { QueryParams } from "@/shared/types";
+import type { ApiModule, QueryParams } from "@/shared/types";
 import { cleanParams, downloadFile, fileNameFromDisposition } from "@/shared/utils";
 
 export type DownloadKind = "print" | "pdf" | "excel";
@@ -33,7 +33,8 @@ async function messageFromBlobError(error: unknown): Promise<string> {
 
 // Print, PDF, Excel downloads (doc section 9): pratyek button chi vegli loading state,
 // tyach button cha dusra click ignore, file server kadun.
-export function useReportDownload() {
+// Phase 14: module dila tar file tya module chya server kadun yete.
+export function useReportDownload(module?: ApiModule) {
   const [running, setRunning] = useState<Record<DownloadKind, boolean>>({
     print: false,
     pdf: false,
@@ -60,6 +61,7 @@ export function useReportDownload() {
         responseType: "blob",
         silent: true,
         signal: controller.signal,
+        module,
       });
       const blob = response.data;
       if (response.status === 204 || !blob || blob.size === 0) {
@@ -75,7 +77,7 @@ export function useReportDownload() {
       controllers.current.delete(kind);
       setRunning((current) => ({ ...current, [kind]: false }));
     }
-  }, []);
+  }, [module]);
 
   return { download, running };
 }

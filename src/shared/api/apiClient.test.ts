@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const toastError = vi.hoisted(() => vi.fn());
 vi.mock("sonner", () => ({ toast: { error: toastError, info: vi.fn(), success: vi.fn() } }));
 
-import { apiClient, configureApiAuth, goesToRealServer, toApiError } from "./apiClient";
+import { apiClient, configureApiAuth, goesToRealServer, moduleBaseUrl, toApiError } from "./apiClient";
 import { ENDPOINTS } from "./apiEndpoints";
 
 beforeEach(() => toastError.mockReset());
 
-// apiClient + mock adapter: Interceptors work in mock mode as well.
+// apiClient + mock adapter (doc section 9 aani 11): interceptors mock mode madhe suddha chaltat
 describe("apiClient", () => {
   it("GET returns data and sends a request id", async () => {
     const response = await apiClient.get(ENDPOINTS.airlines);
@@ -108,5 +108,19 @@ describe("real API switch (Phase 12, VITE_MOCK_REAL_PATHS)", () => {
     expect(goesToRealServer("/authors", real)).toBe(false);
     expect(goesToRealServer("https://api.example.com/auth/me", real)).toBe(true);
     expect(goesToRealServer("/menu", [])).toBe(false);
+  });
+});
+
+// Phase 14: module-wise server (VITE_API_BASE_URL_<MODULE>)
+describe("moduleBaseUrl", () => {
+  const urls = { airlines: "https://air.example.com/api", cargo: "", "cab-service": "", masters: "" };
+
+  it("uses the module's own server when one is set", () => {
+    expect(moduleBaseUrl("airlines", urls)).toBe("https://air.example.com/api");
+  });
+
+  it("falls back to the common server when the module has none or no module is given", () => {
+    expect(moduleBaseUrl("cargo", urls)).toBeUndefined();
+    expect(moduleBaseUrl(undefined, urls)).toBeUndefined();
   });
 });

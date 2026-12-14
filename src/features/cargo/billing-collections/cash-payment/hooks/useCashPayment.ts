@@ -1,5 +1,6 @@
 import { ENDPOINTS } from "@/shared/api";
 import { useEntryForm, useLookup, useSearchLookup } from "@/shared/hooks";
+import { CARGO_API_MODULE } from "@/features/cargo/shared";
 import { cashPaymentApi } from "../api/cashPaymentApi";
 import { toCashPaymentRequest } from "../api/cashPaymentMappers";
 import { defaultValues } from "../constants/cashPaymentConstants";
@@ -10,6 +11,7 @@ export function useCashPayment() {
   const accounts = useSearchLookup("accounts", ENDPOINTS.accounts);
   const employees = useLookup("employees", ENDPOINTS.employees);
   const entry = useEntryForm<CashPaymentFormValues, CashPaymentResponse>({
+    module: CARGO_API_MODULE,
     defaultValues,
     documentLabel: "Cash payment",
     // Paise cha screen: save aadhi vicharto (doc section 7)

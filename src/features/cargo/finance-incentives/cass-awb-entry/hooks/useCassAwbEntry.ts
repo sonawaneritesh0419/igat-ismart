@@ -1,5 +1,6 @@
 import { ENDPOINTS } from "@/shared/api";
 import { useEntryForm, useLookup, useSearchLookup } from "@/shared/hooks";
+import { CARGO_API_MODULE } from "@/features/cargo/shared";
 import { cassAwbEntryApi } from "../api/cassAwbEntryApi";
 import { toCassAwbEntryRequest } from "../api/cassAwbEntryMappers";
 import { defaultValues } from "../constants/cassAwbEntryConstants";
@@ -10,6 +11,7 @@ export function useCassAwbEntry() {
   const airlines = useLookup("airlines", ENDPOINTS.airlines);
   const agents = useSearchLookup("agents", ENDPOINTS.agents);
   const entry = useEntryForm<CassAwbEntryFormValues, CassAwbEntryResponse>({
+    module: CARGO_API_MODULE,
     defaultValues,
     documentLabel: "CASS AWB entry",
     // Paise cha screen: save aadhi vicharto (doc section 7)

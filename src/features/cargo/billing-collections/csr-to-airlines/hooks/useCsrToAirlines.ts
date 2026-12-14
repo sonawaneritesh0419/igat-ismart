@@ -1,5 +1,6 @@
 import { ENDPOINTS } from "@/shared/api";
 import { useEntryForm, useLookup } from "@/shared/hooks";
+import { CARGO_API_MODULE } from "@/features/cargo/shared";
 import { csrToAirlinesApi } from "../api/csrToAirlinesApi";
 import { toCsrToAirlinesRequest } from "../api/csrToAirlinesMappers";
 import { defaultValues } from "../constants/csrToAirlinesConstants";
@@ -10,6 +11,7 @@ export function useCsrToAirlines() {
   const airlines = useLookup("airlines", ENDPOINTS.airlines);
   const locations = useLookup("locations", ENDPOINTS.locations);
   const entry = useEntryForm<CsrToAirlinesFormValues, CsrToAirlinesResponse>({
+    module: CARGO_API_MODULE,
     defaultValues,
     documentLabel: "CSR to airlines",
     saveRequest: (values) => csrToAirlinesApi.save(toCsrToAirlinesRequest(values)),

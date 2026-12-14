@@ -1,6 +1,7 @@
 import { ENDPOINTS } from "@/shared/api";
 import { fillFormValues, useEntryForm, useLookup, useSearchLookup } from "@/shared/hooks";
 import { cleanParams } from "@/shared/utils";
+import { MASTERS_API_MODULE } from "@/features/masters/shared";
 import { disableAccountApi } from "../api/disableAccountApi";
 import { toDisableAccountRequest } from "../api/disableAccountMappers";
 import { defaultValues } from "../constants/disableAccountConstants";
@@ -11,6 +12,7 @@ export function useDisableAccount() {
   const agents = useSearchLookup("agents", ENDPOINTS.agents);
   const locations = useLookup("locations", ENDPOINTS.locations);
   const entry = useEntryForm<DisableAccountFormValues, DisableAccountResponse>({
+    module: MASTERS_API_MODULE,
     defaultValues,
     documentLabel: "Disable account",
     saveRequest: (values) => disableAccountApi.save(toDisableAccountRequest(values)),

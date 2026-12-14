@@ -1,6 +1,7 @@
 import { ENDPOINTS } from "@/shared/api";
 import { fillFormValues, useEntryForm, useLookup, useSearchLookup } from "@/shared/hooks";
 import { cleanParams } from "@/shared/utils";
+import { AIRLINES_API_MODULE } from "@/features/airlines/shared";
 import { chequeDishonourApi } from "../api/chequeDishonourApi";
 import { toChequeDishonourRequest } from "../api/chequeDishonourMappers";
 import { defaultValues } from "../constants/chequeDishonourConstants";
@@ -11,6 +12,7 @@ export function useChequeDishonour() {
   const banks = useLookup("banks", ENDPOINTS.banks);
   const agents = useSearchLookup("agents", ENDPOINTS.agents);
   const entry = useEntryForm<ChequeDishonourFormValues, ChequeDishonourResponse>({
+    module: AIRLINES_API_MODULE,
     defaultValues,
     documentLabel: "Cheque dishonour",
     // Paise cha screen: save aadhi vicharto (doc section 7)

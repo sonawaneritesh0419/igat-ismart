@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { ENDPOINTS } from "@/shared/api";
-import { useApi, useLookup, useReportScreen, useSearchLookup } from "@/shared/hooks";
+import { useLookup, useReportScreen, useSearchLookup } from "@/shared/hooks";
+import { AIRLINES_API_MODULE, useAirlinesApi } from "@/features/airlines/shared";
 import { adhocDealApprovalApi } from "../api/adhocDealApprovalApi";
 import { defaultFilters } from "../constants/adhocDealApprovalConstants";
 import type { AdhocDealApprovalFilters, AdhocDealApprovalRow } from "../types/adhocDealApproval.types";
@@ -10,8 +11,8 @@ import type { AdhocDealApprovalFilters, AdhocDealApprovalRow } from "../types/ad
 export function useAdhocDealApproval() {
   const airlines = useLookup("airlines", ENDPOINTS.airlines);
   const agents = useSearchLookup("agents", ENDPOINTS.agents);
-  const api = useApi();
-  const report = useReportScreen<AdhocDealApprovalFilters, AdhocDealApprovalRow>({ defaultFilters, request: adhocDealApprovalApi.list, autoLoad: true });
+  const api = useAirlinesApi();
+  const report = useReportScreen<AdhocDealApprovalFilters, AdhocDealApprovalRow>({ module: AIRLINES_API_MODULE, defaultFilters, request: adhocDealApprovalApi.list, autoLoad: true });
   const [selected, setSelected] = useState<AdhocDealApprovalRow[]>([]);
 
   const decide = async (kind: "approve" | "reject", remarks: string) => {
