@@ -14,14 +14,14 @@ import type {
   TicketInventoryReceiptResponse,
 } from "../types/ticketInventoryReceipt.types";
 
-// Page hook (doc section 9): form, lookups aani save ekatra. Screen madhe Axios / URL nahi.
+// Page hook (doc section 9): Combines the form, lookups, and save logic. No Axios or URLs are used in the screen.
 export function useTicketInventoryReceipt() {
   const api = useApi();
   const airlines = useAirlines();
   const stockTypes = useLookup("stock-types", ENDPOINTS.stockTypes);
   const [received, setReceived] = useState<ReceivedStockRow[]>([]);
 
-  // VALIDATION: Phase 8 pasun band (nantar zodResolver ithe lavaycha)
+  // VALIDATION: Disabled (zodResolver will be added here later)
   const form = useForm<TicketInventoryReceiptFormValues>({ defaultValues });
 
   const save = async (values: TicketInventoryReceiptFormValues) => {
@@ -30,7 +30,7 @@ export function useTicketInventoryReceipt() {
       ticketInventoryReceiptApi.save(toTicketInventoryReceiptFormData(values)),
     );
     if (result.ok === false) {
-      // Backend che field errors tyach field khali (doc section 10, rule 13)
+      // Show backend field errors below their respective fields.
       if (result.error) applyFieldErrors(form.setError, result.error.fieldErrors);
       return false;
     }
@@ -55,8 +55,15 @@ export function useTicketInventoryReceipt() {
     return false;
   };
 
+// Cancel: Stop ongoing requests and reset the form 
+  const reset = () => {
+    api.cancelAll();
+    form.reset(defaultValues);
+  };
+
   return {
     form,
+    reset,
     airlines: { options: airlines.data ?? [], loading: airlines.isLoading },
     stockTypes: { options: stockTypes.data ?? [], loading: stockTypes.isLoading },
     saving: api.state.save.loading,

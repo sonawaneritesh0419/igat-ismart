@@ -1,15 +1,17 @@
-// Sarva API URLs fakt yaach file madhe (doc section 9).
-// Screen, hook kiva component madhe URL text lihaycha nahi.
-// Hi nava backend team confirm karel tevha badlayachi.
+// All API URLs are defined only in this file.
+// Do not write URL strings directly in screens, hooks, or components.
+// Update these URLs when the backend team confirms the new URLs.
+// Update this list when the backend team confirms the new URLs.
+
 export const ENDPOINTS = {
-  // Auth (doc section 18)
+  // Auth 
   authLogin: "/auth/login",
   authRefresh: "/auth/refresh",
   authMe: "/auth/me",
   authLogout: "/auth/logout",
   authChangePassword: "/auth/change-password",
 
-  // Sidebar menu (doc section 5)
+  // Sidebar menu 
   menu: "/menu",
 
   // Home: Each card / chart has a separate API call (with its own loading and error state).
@@ -30,8 +32,6 @@ export const ENDPOINTS = {
   // ===== Airlines: Passenger Billing =====
   ticketInventoryReceipts: "/airlines/ticket-inventory-receipts",
   saleInvoices: "/airlines/sale-invoices",
-
-
 
   // ===== screens (generated list) =====
   mastersDebtorCreation: "/masters/debtor-creation",
@@ -143,11 +143,6 @@ export const ENDPOINTS = {
   cargoPaymentOfAgentCreditNotesDetails: "/cargo/payment-of-agent-credit-notes/details",
   // ===== /Phase 9 =====
 
-  // Remove this when the actual report screens are added.
-  demoReport: "/demo/report",
-  demoReportPrint: "/demo/report/print",
-  demoReportPdf: "/demo/report/pdf",
-  demoReportExcel: "/demo/report/excel",
 } as const;
 
 // Do not refresh the token if these URLs return 401 (to prevent an infinite loop).

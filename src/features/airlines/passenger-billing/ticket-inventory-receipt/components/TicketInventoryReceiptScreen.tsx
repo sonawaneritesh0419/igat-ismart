@@ -8,7 +8,7 @@ import {
 } from "@/shared/components/common";
 import { PageContainer } from "@/shared/components/layout";
 import { MESSAGES, PERMISSIONS } from "@/shared/constants";
-import { defaultValues, FORM_ID, pageMeta } from "../constants/ticketInventoryReceiptConstants";
+import { FORM_ID, pageMeta } from "../constants/ticketInventoryReceiptConstants";
 import { useTicketInventoryReceipt } from "../hooks/useTicketInventoryReceipt";
 import { TicketInventoryReceiptForm } from "./TicketInventoryReceiptForm";
 import { TicketInventoryReceiptTable } from "./TicketInventoryReceiptTable";
@@ -16,7 +16,7 @@ import { TicketInventoryReceiptTable } from "./TicketInventoryReceiptTable";
 // Ticket inventory receipt (legacy) – sadha form cha reference screen (doc section 17, step 8).
 // Buttons: Submit, Cancel (section 7). Paise nahi, mhanun Submit la confirm nahi.
 export function TicketInventoryReceiptScreen() {
-  const { form, airlines, stockTypes, saving, save, received } = useTicketInventoryReceipt();
+  const { form, reset, airlines, stockTypes, saving, save, received } = useTicketInventoryReceipt();
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const isDirty = form.formState.isDirty;
 
@@ -38,7 +38,7 @@ export function TicketInventoryReceiptScreen() {
           variant="cancel"
           label="Cancel"
           disabled={saving}
-          onClick={() => (isDirty ? setConfirmDiscard(true) : form.reset(defaultValues))}
+          onClick={() => (isDirty ? setConfirmDiscard(true) : reset())}
         />
       </div>
 
@@ -53,7 +53,7 @@ export function TicketInventoryReceiptScreen() {
         onCancel={() => setConfirmDiscard(false)}
         onConfirm={() => {
           setConfirmDiscard(false);
-          form.reset(defaultValues);
+          reset();
         }}
       />
       <UnsavedChangesGuard when={isDirty && !saving} />
