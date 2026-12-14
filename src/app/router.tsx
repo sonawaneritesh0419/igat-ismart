@@ -12,8 +12,6 @@ const DashboardPage = lazy(() => import("@/pages/dashboard/DashboardPage"));
 const ProfilePage = lazy(() => import("@/pages/profile/ProfilePage"));
 const UnauthorizedPage = lazy(() => import("@/pages/unauthorized/UnauthorizedPage"));
 const NotFoundPage = lazy(() => import("@/pages/not-found/NotFoundPage"));
-// Phase 7 showcase: fakt development madhe (npm run build madhe yet nahi)
-const ComponentShowcase = import.meta.env.DEV ? lazy(() => import("./ComponentShowcase")) : null;
 
 function FullPage({ children }: { children: ReactNode }) {
   return <Suspense fallback={<LoadingSpinner fullScreen />}>{children}</Suspense>;
@@ -63,7 +61,6 @@ export const router = createBrowserRouter([
             ),
           },
           { path: ROUTE_PATHS.profile, element: <ProfilePage /> },
-          ...(ComponentShowcase ? [{ path: "/dev/components", element: <ComponentShowcase /> }] : []),
           // Guard 2 (PermissionGuard) pratyek module route madhe aahe
           ...airlinesRoutes,
           ...cargoRoutes,

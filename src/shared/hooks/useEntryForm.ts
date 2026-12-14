@@ -105,10 +105,19 @@ export function useEntryForm<TValues extends FieldValues, TResponse = unknown>({
       if (pending) await save(pending);
     },
     cancelSave: () => setPending(null),
-    cancel: () => (isDirty ? setConfirmDiscard(true) : form.reset(defaultValues)),
+    // Cancel: chalu aslele calls thambavto aani form reset (doc section 19.3); badal asel tar aadhi vicharto
+    cancel: () => {
+      if (isDirty) {
+        setConfirmDiscard(true);
+        return;
+      }
+      api.cancelAll();
+      form.reset(defaultValues);
+    },
     confirmDiscard,
     discard: () => {
       setConfirmDiscard(false);
+      api.cancelAll();
       form.reset(defaultValues);
     },
     keepEditing: () => setConfirmDiscard(false),

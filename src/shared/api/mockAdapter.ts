@@ -20,7 +20,6 @@ import {
   mockAccounts,
   MOCK_SCREENS,
   type MockScreen,
-  mockDemoReport,
   mockFinancialYears,
   mockLocations,
   mockMenu,
@@ -143,50 +142,7 @@ function writeSession(userId: string | null) {
 
 const unauthorized: MockReply = { status: 401, data: { message: "Session expired." } };
 
-// ---- Demo report helpers ----
-function demoReportRows(query: Record<string, string>) {
-  const agent = (query.agent ?? "").toLowerCase();
-  let rows = mockDemoReport.filter(
-    (row) =>
-      (!agent || row.agent.toLowerCase().includes(agent)) &&
-      (!query.dateFrom || row.date >= query.dateFrom) &&
-      (!query.dateTo || row.date <= query.dateTo) &&
-      (!query.status || row.status === query.status),
-  );
-  const sortBy = query.sortBy as keyof (typeof mockDemoReport)[number] | undefined;
-  if (sortBy && sortBy in (mockDemoReport[0] ?? {})) {
-    const dir = query.sortDir === "desc" ? -1 : 1;
-    rows = [...rows].sort((a, b) => {
-      const left = sortBy === "amount" ? Number(a[sortBy]) : a[sortBy];
-      const right = sortBy === "amount" ? Number(b[sortBy]) : b[sortBy];
-      return left < right ? -dir : left > right ? dir : 0;
-    });
-  }
-  return rows;
-}
-
-function demoReportPage(query: Record<string, string>) {
-  const rows = demoReportRows(query);
-  const page = Math.max(1, Number(query.page) || 1);
-  const pageSize = Math.max(1, Number(query.pageSize) || 20);
-  return { items: rows.slice((page - 1) * pageSize, page * pageSize), total: rows.length };
-}
-
-// Mock file: The real server generates the actual file. Here, a small CSV / text file is generated.
-function demoReportFile(query: Record<string, string>, kind: "print" | "pdf" | "excel"): MockReply {
-  const rows = demoReportRows(query);
-  if (rows.length === 0) return { status: 204 };
-  const csv = ["Document,Date,Agent,Amount,Status", ...rows.map((r) => [r.documentNumber, r.date, r.agent, r.amount, r.status].join(","))].join("\n");
-  const names = { print: "demo-report-print.txt", pdf: "demo-report.txt", excel: "demo-report.csv" };
-  return {
-    status: 200,
-    data: new Blob([csv], { type: kind === "excel" ? "text/csv" : "text/plain" }),
-    headers: { "content-disposition": `attachment; filename="${names[kind]}"` },
-  };
-}
-
-
-// ---- Sample data for all screens (generated from the list) ----
+// ---- Sample data for all screens (based on the generated list) ----
 const PASSENGERS = ["Asha Rao", "Vikram Mehta", "Priya Nair", "John Mathew", "Fatima Khan"];
 const SECTORS = ["BOM-DEL", "DEL-BLR", "BOM-DXB", "BLR-SIN", "DEL-LHR"];
 
@@ -238,8 +194,27 @@ function nextNumber(screen: MockScreen) {
   return `${screen.prefix}/2026-27/${String(next).padStart(6, "0")}`;
 }
 
+// Report filters (mock): date range aani column var text / code. Code (AG0001, BOM) che nav pan chalte.
+const LOOKUP_NAMES = [...mockAgents, ...mockLocations, ...mockAirlines, ...mockBanks, ...mockEmployees, ...mockAccounts];
+const NOT_FILTERS = new Set(["page", "pageSize", "sortBy", "sortDir", "financialYear", "location"]);
+
+function filterRows(rows: Record<string, string>[], query: Record<string, string>) {
+  const from = query.dateFrom || query.fromDate;
+  const to = query.dateTo || query.toDate;
+  const textFilters = Object.entries(query).filter(([key, value]) => value && !NOT_FILTERS.has(key) && rows[0] && key in rows[0]);
+  return rows.filter((row) => {
+    if (row.date && from && row.date < from) return false;
+    if (row.date && to && row.date > to) return false;
+    return textFilters.every(([key, value]) => {
+      const cell = String(row[key] ?? "").toLowerCase();
+      const name = LOOKUP_NAMES.find((item) => item.code === value)?.name;
+      return [value, name].some((candidate) => candidate && cell.includes(candidate.toLowerCase()));
+    });
+  });
+}
+
 function pagedRows(rows: Record<string, string>[], query: Record<string, string>) {
-  let result = rows;
+  let result = filterRows(rows, query);
   const sortBy = query.sortBy;
   if (sortBy && rows[0] && sortBy in rows[0]) {
     const dir = query.sortDir === "desc" ? -1 : 1;
@@ -254,8 +229,10 @@ function pagedRows(rows: Record<string, string>[], query: Record<string, string>
   return { items: result.slice((page - 1) * pageSize, page * pageSize), total: result.length };
 }
 
-function screenFile(screen: MockScreen, kind: "print" | "excel"): MockReply {
-  const rows = rowsFor(screen);
+function screenFile(screen: MockScreen, kind: "print" | "excel", query: Record<string, string>): MockReply {
+  const rows = filterRows(rowsFor(screen), query);
+  // If there are no records, return 204. The button displays "Nothing to export".
+  if (rows.length === 0) return { status: 204 };
   const names = (screen.columns ?? []).map(([name]) => name);
   const csv = [names.join(","), ...rows.map((row) => names.map((name) => row[name]).join(","))].join("\n");
   return {
@@ -285,10 +262,10 @@ function screenRoutes(): MockRoute[] {
       list.push({ method: "GET", path: url, handler: ({ query }) => ({ status: 200, data: pagedRows(rowsFor(screen), query) }) });
     }
     if (endpoints[`${screen.endpoint}Print`]) {
-      list.push({ method: "GET", path: endpoints[`${screen.endpoint}Print`], handler: () => screenFile(screen, "print") });
+      list.push({ method: "GET", path: endpoints[`${screen.endpoint}Print`], handler: ({ query }) => screenFile(screen, "print", query) });
     }
     if (endpoints[`${screen.endpoint}Excel`]) {
-      list.push({ method: "GET", path: endpoints[`${screen.endpoint}Excel`], handler: () => screenFile(screen, "excel") });
+      list.push({ method: "GET", path: endpoints[`${screen.endpoint}Excel`], handler: ({ query }) => screenFile(screen, "excel", query) });
     }
     if (endpoints[`${screen.endpoint}Details`]) {
       list.push({
@@ -530,7 +507,7 @@ const routes: MockRoute[] = [
           return left < right ? -dir : left > right ? dir : 0;
         });
       } else {
-        rows = [...rows].reverse(); // navin aadhi
+        rows = [...rows].reverse(); // Sort by newest first.
       }
       const page = Math.max(1, Number(query.page) || 1);
       const pageSize = Math.max(1, Number(query.pageSize) || 10);
@@ -562,13 +539,7 @@ const routes: MockRoute[] = [
     },
   },
 
-  // ===== demo report: Paging, sorting, and filtering are handled by the server =====
-  { method: "GET", path: ENDPOINTS.demoReport, handler: ({ query }) => ({ status: 200, data: demoReportPage(query) }) },
-  { method: "GET", path: ENDPOINTS.demoReportPrint, handler: ({ query }) => demoReportFile(query, "print") },
-  { method: "GET", path: ENDPOINTS.demoReportPdf, handler: ({ query }) => demoReportFile(query, "pdf") },
-  { method: "GET", path: ENDPOINTS.demoReportExcel, handler: ({ query }) => demoReportFile(query, "excel") },
-
-  // ===== Testing: Test any error code, for example GET /__mock__/error/500 =====
+  // ===== Testing: Test any error code, for example GET /__mock__/error/500 ===== =====
   {
     method: "GET",
     path: "/__mock__/error/:status",
