@@ -26,12 +26,14 @@ declare module "axios" {
   }
 }
 
-// Shared code cannot import from features, so auth functions are passed from outside.
+// ---- Auth hooks: Connected from main.tsx ----
+// shared/ cannot import features/ (doc section 4, rule 1),
+// so auth functions are injected/passed from outside.
 
 type AuthBridge = {
   getAccessToken: () => string | null;
-  refreshAccessToken: () => Promise<string>; // navin token deto, fail jhala tar throw
-  onSessionExpired: () => void; // logout + /login
+  refreshAccessToken: () => Promise<string>; // Returns a new token; throws an error if it fails.
+  onSessionExpired: () => void;  // Logs out and redirects to /login.
 };
 
 let authBridge: AuthBridge | null = null;
@@ -50,8 +52,17 @@ export function configureContextHeaders(getHeaders: () => Record<string, string>
 // Adapter: Handles mock data or real API responses.
 const realAdapter: AxiosAdapter = axios.getAdapter(axios.defaults.adapter);
 
-// Mock code loads only when VITE_USE_MOCK=true, so it is excluded from production builds.
+// If a path is listed in VITE_MOCK_REAL_PATHS, requests go to the real server
+// even in mock mode (endpoint-by-endpoint switching).
+export function goesToRealServer(url: string | undefined, realPaths: readonly string[] = env.mockRealPaths): boolean {
+  const path = (url ?? "").replace(/^https?:\/\/[^/]+/, "");
+  return realPaths.some((prefix) => path === prefix || path.startsWith(prefix.endsWith("/") ? prefix : `${prefix}/`));
+}
+
+// Mock code is loaded only when VITE_USE_MOCK=true, so it is not included in the production build.
+
 const mockOrRealAdapter: AxiosAdapter = async (config) => {
+  if (goesToRealServer(config.url)) return realAdapter(config);
   const { mockAdapter } = await import("./mockAdapter");
   return mockAdapter(config, realAdapter);
 };
@@ -97,8 +108,9 @@ function readRequestId(error: AxiosError): string | null {
   return typeof fromRequest === "string" ? fromRequest : null;
 }
 
-// Backend error format is not confirmed yet, so handle common error formats.
-//   { errors: { field: "msg" } } , { errors: { field: ["msg"] } } , { errors: [{ field, message }] }
+// The backend error format is not confirmed yet, so commonly used formats are supported:
+// { errors: { field: "msg" } }, { errors: { field: ["msg"] } }, { errors: [{ field, message }] }
+
 function readFieldErrors(data: unknown): ApiFieldErrors {
   if (!data || typeof data !== "object") return {};
   const errors = (data as { errors?: unknown }).errors;
@@ -183,7 +195,7 @@ function showGlobalMessage(apiError: ApiError) {
   const suffix = apiError.requestId ? ` (${MESSAGES.requestIdLabel}: ${apiError.requestId})` : "";
   if (apiError.status === 403) toast.error(apiError.message);
   else if (apiError.status === null || apiError.status >= 500) toast.error(apiError.message + suffix);
-  // 400, 422 aani 404: page swataha field khali kiva page madhe dakhavto (doc section 9)
+  // 400, 422, and 404: The page displays these errors below the field or within the page.
 }
 
 // ---- Response interceptor ----

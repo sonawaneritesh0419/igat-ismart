@@ -1,6 +1,6 @@
 // Public exports from features/auth.
 
-export { LoginScreen, LoginForm, IdleTimeoutDialog, AuthBootstrap } from "./components";
+export { LoginScreen, LoginForm, IdleTimeoutDialog, AuthBootstrap, WorkspaceSwitcher } from "./components";
 export { useAuth, useAuthDispatch } from "./hooks/useAuth";
 export { useLogin } from "./hooks/useLogin";
 export { useChangePassword } from "./hooks/useChangePassword";
