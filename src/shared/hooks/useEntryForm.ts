@@ -7,10 +7,10 @@ import { applyFieldErrors } from "@/shared/utils";
 import { useApi } from "./useApi";
 
 // =====================================================================
-// useEntryForm: entry screens (masters, receipts, payments, notes) cha common kaam (doc section 9):
-// form, Submit (paise asel tar aadhi confirm), Cancel (badal asel tar vicharto),
-// Get details, shevatcha save kelela document (Print sathi).
-// VALIDATION: Phase 8 pasun band; nantar ithe `resolver` option yeil.
+// useEntryForm: Common functionality for entry screens (masters, receipts, payments, notes):
+// Form, Submit (confirm first if required), Cancel (ask before discarding changes),
+// Get details, and the last saved document (for printing).
+// VALIDATION: Disabled ; the `resolver` option will be added here later.
 //   const entry = useEntryForm({ defaultValues, saveRequest: (v) => cashReceiptApi.save(toRequest(v)), confirmBeforeSave: true });
 // =====================================================================
 
@@ -19,13 +19,13 @@ export type SavedEntry<TValues, TResponse> = { values: TValues; response: TRespo
 type EntryFormOptions<TValues extends FieldValues, TResponse> = {
   defaultValues: TValues;
   saveRequest: (values: TValues) => ApiRequest;
-  // Paise che screens: save aadhi "Are you sure?" (doc section 7)
+ // Financial screens: Show "Are you sure?" before saving.
   confirmBeforeSave?: boolean;
-  // Toast madhe dakhvaycha document nav (udaharan "Cash receipt")
+  // Document name to display in the toast (for example, "Cash receipt").
   documentLabel?: string;
-  // Save nantar form kasa thevaycha (default: defaultValues ne reset)
+  // How to handle the form after saving (default: reset with defaultValues).
   afterSave?: (context: { form: UseFormReturn<TValues>; response: TResponse; values: TValues }) => void;
-  // "Get details" button: server kadun mahiti aanun form / grid bharto
+  // "Get details" button: Fetches data from the server and fills the form / grid.
   detailsRequest?: (values: TValues) => ApiRequest;
   onDetails?: (data: unknown, form: UseFormReturn<TValues>) => void;
 };
@@ -69,12 +69,14 @@ export function useEntryForm<TValues extends FieldValues, TResponse = unknown>({
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [lastSaved, setLastSaved] = useState<SavedEntry<TValues, TResponse> | null>(null);
+  // React Hook Form tracks isDirty only when it is read during rendering (proxy subscription).
+  const { isDirty } = form.formState;
 
   const save = async (values: TValues) => {
     const result = await api.post<TResponse>("save", saveRequest(values));
     setPending(null);
     if (result.ok === false) {
-      // Backend che field errors tyach field khali (doc section 10, rule 13)
+      // Show backend field errors below their respective fields.
       if (result.error) applyFieldErrors(form.setError, result.error.fieldErrors);
       return;
     }
@@ -103,7 +105,7 @@ export function useEntryForm<TValues extends FieldValues, TResponse = unknown>({
       if (pending) await save(pending);
     },
     cancelSave: () => setPending(null),
-    cancel: () => (form.formState.isDirty ? setConfirmDiscard(true) : form.reset(defaultValues)),
+    cancel: () => (isDirty ? setConfirmDiscard(true) : form.reset(defaultValues)),
     confirmDiscard,
     discard: () => {
       setConfirmDiscard(false);
@@ -118,7 +120,7 @@ export function useEntryForm<TValues extends FieldValues, TResponse = unknown>({
   };
 }
 
-// "Get details" ne aalele values form madhe bharto (badal "dirty" mhanun mojle jatat)
+// Fills the form with values returned by "Get details" (changes are marked as dirty).
 export function fillFormValues<TValues extends FieldValues>(form: UseFormReturn<TValues>, values: Partial<TValues> | undefined) {
   if (!values) return;
   for (const [key, value] of Object.entries(values)) {
