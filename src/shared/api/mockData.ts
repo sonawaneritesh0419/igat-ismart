@@ -1,15 +1,14 @@
 import { ALL_PERMISSIONS, PERMISSIONS } from "@/shared/constants/permissions";
 import { ENDPOINTS } from "./apiEndpoints";
 import type { AuthUser, FinancialYear, LookupOption, MenuItem } from "@/shared/types";
-
 // =====================================================================
-// mockData.ts: sampurna app cha mock data EKACH file madhe (doc section 11).
-// VITE_USE_MOCK=true asel tevha mockAdapter.ts ithun uttar deto.
-// Navin screen cha data tichya module chya heading khali joda.
+// mockData.ts: All application mock data is maintained in a single file (doc section 11).
+// mockAdapter.ts uses this data when VITE_USE_MOCK=true.
+// Add data for a new screen under its respective module heading.
 // =====================================================================
 
 // ===== Auth =====
-// Sarva mock users sathi password: demo123 (fakt mock mode madhe)
+// All mock users use the password: demo123 (fakt mock mode madhe)
 export const MOCK_PASSWORD = "demo123";
 
 const OPERATOR_PERMISSIONS = [
@@ -56,8 +55,8 @@ export const mockFinancialYears: FinancialYear[] = [
 ];
 
 // ===== Menu =====
-// Sidebar cha sampurna menu (doc section 5): Home + 4 modules, 92 pages.
-// Path doc section 6 chya route table shi jultat.
+// Sidebar menu (doc section 5): Home + 4 modules, 92 pages.
+// Paths match the route table.
 export const mockMenu: MenuItem[] = [
   {
     id: "home",
@@ -776,27 +775,6 @@ export const mockAgents: LookupOption[] = Array.from({ length: 40 }, (_, index) 
     ` ${Math.floor(index / 5) + 1}`,
 }));
 
-// ===== Phase 7 demo report (components showcase) =====
-export type DemoReportRow = {
-  documentNumber: string;
-  date: string;
-  agent: string;
-  amount: string;
-  status: string;
-};
-
-const DEMO_STATUSES = ["Approved", "Pending", "Rejected", "Draft"];
-export const mockDemoReport: DemoReportRow[] = Array.from({ length: 137 }, (_, index) => {
-  const day = (index % 28) + 1;
-  return {
-    documentNumber: `DOC-${String(1001 + index)}`,
-    date: `2026-11-${String(day).padStart(2, "0")}`,
-    agent: mockAgents[index % mockAgents.length].name,
-    amount: (((index * 7919) % 250000) / 100 + 100).toFixed(2),
-    status: DEMO_STATUSES[index % DEMO_STATUSES.length],
-  };
-});
-
 export const mockDebtors: (LookupOption & { classification: string })[] = [
   ...mockAgents.slice(0, 25).map((agent) => ({ ...agent, classification: "AGENT" })),
   ...["Tata Consultancy", "Infosys Travel Desk", "Reliance Corporate", "Wipro Travel", "HDFC Bank Admin"].map(
@@ -813,10 +791,10 @@ export const mockCostCentres: LookupOption[] = [
 ];
 
 // ===== Masters =====
-// (Phase 9 madhe Masters & Common screens cha data)
+// (Data for Masters & Common screens)
 
 // ===== Airlines =====
-// Sale invoice: aadhiche invoices (list sathi). Navin save kelele yat jodle jatat.
+// Sale invoice: Previously saved invoices (for the list). Newly saved invoices are added here.
 export type MockSaleInvoice = {
   invoiceNumber: string;
   invoiceDate: string;
@@ -838,17 +816,17 @@ export const mockSaleInvoices: MockSaleInvoice[] = Array.from({ length: 45 }, (_
   };
 });
 
-// Ticket inventory receipt: aadhi milaleli series (overlap tapasnyasathi)
+// Ticket inventory receipt: Previously received series (to check for overlapping ranges).
 export const mockReceivedSeries: { airlineCode: string; prefix: string; from: number; to: number }[] = [
   { airlineCode: "AI", prefix: "098", from: 1000, to: 1999 },
   { airlineCode: "EK", prefix: "176", from: 5000, to: 5499 },
 ];
 
 // ===== Cargo =====
-// (Phase 9 madhe Cargo screens cha data)
+// (Data for Cargo screens)
 
 // ===== Cab =====
-// (Phase 9 madhe Cab screens cha data)
+// (Data for Cab screens)
 
 // ===== Phase 9 lookups =====
 export const mockBanks: LookupOption[] = [
@@ -865,7 +843,7 @@ export const mockEmployees: LookupOption[] = [
   { code: "E004", name: "Sara Thomas" },
 ];
 
-// Chart of accounts (Proposed sample; khari list SUN / backend kadun)
+// Chart of accounts (proposed sample; actual list will come from SUN / backend).
 export const mockAccounts: LookupOption[] = [
   { code: "1001", name: "Cash in hand" },
   { code: "1002", name: "HDFC Bank current account" },
@@ -881,8 +859,8 @@ export const mockAccounts: LookupOption[] = [
   { code: "5004", name: "Short and excess" },
 ];
 
-// ===== Phase 9: screens che mock (generated list) =====
-// Pratyek screen: save (POST), list / report (GET), Get details, approve / reject.
+// ===== screens che mock (generated list) =====
+// Each screen: save (POST), list / report (GET), Get details, approve / reject.
 export type MockScreen = {
   endpoint: keyof typeof ENDPOINTS;
   prefix: string;
@@ -973,4 +951,4 @@ export const MOCK_SCREENS: MockScreen[] = [
   {"endpoint": "cargoAwbReport", "prefix": "AR", "kind": "report", "columns": [["awb", "text"], ["airline", "text"], ["location", "text"], ["date", "date"], ["weight", "number"]]},
   {"endpoint": "cargoPaymentOfAgentCreditNotes", "prefix": "POAC", "kind": "entry", "columns": [["agent", "text"], ["creditNote", "text"], ["date", "date"], ["amount", "amount"]]},
 ];
-// ===== /Phase 9 =====
+// =====  End screens che mock (generated list) =====

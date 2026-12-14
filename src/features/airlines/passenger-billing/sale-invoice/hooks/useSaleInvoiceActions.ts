@@ -13,10 +13,10 @@ import { saveDraft, setLastSaved } from "../store/saleInvoiceSlice";
 import type { SaleInvoiceSaveResponse } from "../types/saleInvoiceApi.types";
 import type { SaleInvoiceFormApi } from "./useSaleInvoiceForm";
 
-// Buttons che kaam (doc section 7): Submit -> confirm -> save, Cancel, Print, Ticket details
+// Button actions: Submit -> confirm -> save, Cancel, Print, Ticket details.
 type Options = {
   form: SaleInvoiceFormApi;
-  // Print var code aivaji nav dakhavnyasathi
+  // Display the name instead of the code in Print view.
   costCentreName?: (code: string) => string | undefined;
   onSaved?: () => void;
 };
@@ -31,7 +31,7 @@ export function useSaleInvoiceActions({ form, costCentreName, onSaved }: Options
   const [leaving, setLeaving] = useState(false);
   const saving = api.state.save.loading;
 
-  // Paise cha screen: save aadhi vicharto (doc section 7)
+  // Financial screen: Ask for confirmation before saving.
   const requestSave = (values: SaleInvoiceFormValues) => setPending(values);
 
   const confirmSave = async () => {
@@ -52,13 +52,20 @@ export function useSaleInvoiceActions({ form, costCentreName, onSaved }: Options
     }
   };
 
-  const cancel = () => (form.formState.isDirty ? setConfirmDiscard(true) : form.reset(defaultValues));
+  // Cancel: Stop ongoing requests and reset the form.
+  const { isDirty } = form.formState;
+  const cancel = () => {
+    if (isDirty) return setConfirmDiscard(true);
+    api.cancelAll();
+    form.reset(defaultValues);
+  };
   const discard = () => {
     setConfirmDiscard(false);
+    api.cancelAll();
     form.reset(defaultValues);
   };
 
-  // Ticket details: form chi values Redux madhe thevun pudhchya page var jato
+  // Ticket details: Save the form values in Redux and navigate to the next page.
   const openTicketDetails = () => {
     dispatch(saveDraft(form.getValues()));
     setLeaving(true);
