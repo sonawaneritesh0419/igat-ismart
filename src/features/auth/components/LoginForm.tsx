@@ -38,6 +38,7 @@ export function LoginForm({ logoutReason }: LoginFormProps) {
   const { submit, loading, error } = useLogin();
   const financialYears = useFinancialYears();
   const options = financialYears.data ?? [];
+  const firstYear = financialYears.data?.[0]?.code;
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -48,10 +49,10 @@ export function LoginForm({ logoutReason }: LoginFormProps) {
 
   // Automatically selects the first (current) financial year when the list loads.
   useEffect(() => {
-    if (options.length > 0 && !form.getValues("financialYear")) {
-      form.setValue("financialYear", options[0].code);
+    if (firstYear && !form.getValues("financialYear")) {
+      form.setValue("financialYear", firstYear);
     }
-  }, [options, form]);
+  }, [firstYear, form]);
 
   const onSubmit = form.handleSubmit(async (values) => {
     await submit(values);
