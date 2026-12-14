@@ -13,6 +13,9 @@ const envSchema = z
       .int()
       .positive()
       .default(15),
+    // Even in mock mode, these paths send requests to the real server (comma-separated).
+    // Example: "/auth,/menu,/lookups" -> Uses the real API endpoint by endpoint.
+    VITE_MOCK_REAL_PATHS: z.string().trim().default(""),
   })
   .refine((v) => v.VITE_USE_MOCK === "true" || v.VITE_API_BASE_URL !== "", {
     message: "VITE_API_BASE_URL is required when VITE_USE_MOCK is false",
@@ -28,6 +31,7 @@ const parsed = envSchema.safeParse({
   VITE_API_BASE_URL: import.meta.env.VITE_API_BASE_URL,
   VITE_USE_MOCK: emptyToUndefined(import.meta.env.VITE_USE_MOCK),
   VITE_SESSION_IDLE_TIMEOUT_MIN: emptyToUndefined(import.meta.env.VITE_SESSION_IDLE_TIMEOUT_MIN),
+  VITE_MOCK_REAL_PATHS: emptyToUndefined(import.meta.env.VITE_MOCK_REAL_PATHS),
 });
 
 if (!parsed.success) {
@@ -39,6 +43,9 @@ export const env = {
   apiBaseUrl: parsed.data.VITE_API_BASE_URL,
   useMock: parsed.data.VITE_USE_MOCK === "true",
   sessionIdleTimeoutMin: parsed.data.VITE_SESSION_IDLE_TIMEOUT_MIN,
+  mockRealPaths: parsed.data.VITE_MOCK_REAL_PATHS.split(",")
+    .map((path) => path.trim())
+    .filter(Boolean),
   mode: import.meta.env.MODE,
   isDev: import.meta.env.DEV,
 } as const;
