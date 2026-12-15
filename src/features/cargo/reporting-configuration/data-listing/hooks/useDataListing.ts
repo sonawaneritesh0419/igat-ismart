@@ -1,5 +1,6 @@
 import { ENDPOINTS } from "@/shared/api";
 import { useLookup, useReportScreen } from "@/shared/hooks";
+import { CARGO_API_MODULE } from "@/features/cargo/shared";
 import { dataListingApi } from "../api/dataListingApi";
 import { defaultFilters } from "../constants/dataListingConstants";
 import type { DataListingFilters, DataListingRow } from "../types/dataListing.types";
@@ -8,6 +9,6 @@ import type { DataListingFilters, DataListingRow } from "../types/dataListing.ty
 export function useDataListing() {
   const locations = useLookup("locations", ENDPOINTS.locations);
   const airlines = useLookup("airlines", ENDPOINTS.airlines);
-  const report = useReportScreen<DataListingFilters, DataListingRow>({ defaultFilters, request: dataListingApi.list });
+  const report = useReportScreen<DataListingFilters, DataListingRow>({ module: CARGO_API_MODULE, defaultFilters, request: dataListingApi.list });
   return { report, lookups: { locations: { options: locations.data ?? [], loading: locations.isLoading }, airlines: { options: airlines.data ?? [], loading: airlines.isLoading } } };
 }

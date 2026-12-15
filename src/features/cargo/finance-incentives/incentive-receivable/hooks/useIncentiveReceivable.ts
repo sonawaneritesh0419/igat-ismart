@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { ENDPOINTS } from "@/shared/api";
-import { useApi, useEntryForm, useLookup } from "@/shared/hooks";
+import { useEntryForm, useLookup } from "@/shared/hooks";
 import { cleanParams } from "@/shared/utils";
+import { CARGO_API_MODULE, useCargoApi } from "@/features/cargo/shared";
 import { incentiveReceivableApi } from "../api/incentiveReceivableApi";
 import { toIncentiveReceivableRequest } from "../api/incentiveReceivableMappers";
 import { defaultValues } from "../constants/incentiveReceivableConstants";
@@ -12,8 +13,9 @@ import type { IncentiveReceivableDetails, IncentiveReceivableFormValues, Incenti
 export function useIncentiveReceivable() {
   const airlines = useLookup("airlines", ENDPOINTS.airlines);
   const [rows, setRows] = useState<IncentiveReceivableLine[]>([]);
-  const api = useApi();
+  const api = useCargoApi();
   const entry = useEntryForm<IncentiveReceivableFormValues, IncentiveReceivableResponse>({
+    module: CARGO_API_MODULE,
     defaultValues,
     documentLabel: "Incentive receivable",
     saveRequest: (values) => incentiveReceivableApi.save(toIncentiveReceivableRequest(values)),

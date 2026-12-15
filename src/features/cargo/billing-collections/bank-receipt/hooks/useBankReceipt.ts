@@ -1,5 +1,6 @@
 import { ENDPOINTS } from "@/shared/api";
 import { useEntryForm, useLookup, useSearchLookup } from "@/shared/hooks";
+import { CARGO_API_MODULE } from "@/features/cargo/shared";
 import { bankReceiptApi } from "../api/bankReceiptApi";
 import { toBankReceiptRequest } from "../api/bankReceiptMappers";
 import { defaultValues } from "../constants/bankReceiptConstants";
@@ -11,6 +12,7 @@ export function useBankReceipt() {
   const banks = useLookup("banks", ENDPOINTS.banks);
   const accounts = useSearchLookup("accounts", ENDPOINTS.accounts);
   const entry = useEntryForm<BankReceiptFormValues, BankReceiptResponse>({
+    module: CARGO_API_MODULE,
     defaultValues,
     documentLabel: "Bank receipt",
     // Paise cha screen: save aadhi vicharto (doc section 7)

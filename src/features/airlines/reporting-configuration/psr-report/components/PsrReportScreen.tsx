@@ -1,5 +1,6 @@
 import { ReportDownloadButtons } from "@/shared/components/common";
 import { PageContainer } from "@/shared/components/layout";
+import { AIRLINES_API_MODULE } from "@/features/airlines/shared";
 import { psrReportDownloads } from "../api/psrReportApi";
 import { pageMeta } from "../constants/psrReportConstants";
 import { usePsrReport } from "../hooks/usePsrReport";
@@ -21,7 +22,7 @@ export function PsrReportScreen() {
       />
       <PsrReportTable table={report.table} />
       <div className="action-bar">
-        <ReportDownloadButtons
+        <ReportDownloadButtons module={AIRLINES_API_MODULE}
           endpoints={psrReportDownloads}
           filters={report.table.filters}
           sort={report.table.sort}

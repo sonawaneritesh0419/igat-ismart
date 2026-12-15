@@ -1,5 +1,6 @@
 import { ENDPOINTS } from "@/shared/api";
 import { useEntryForm, useLookup } from "@/shared/hooks";
+import { CARGO_API_MODULE } from "@/features/cargo/shared";
 import { stockTransferToLocationApi } from "../api/stockTransferToLocationApi";
 import { toStockTransferToLocationRequest } from "../api/stockTransferToLocationMappers";
 import { defaultValues } from "../constants/stockTransferToLocationConstants";
@@ -10,6 +11,7 @@ export function useStockTransferToLocation() {
   const airlines = useLookup("airlines", ENDPOINTS.airlines);
   const locations = useLookup("locations", ENDPOINTS.locations);
   const entry = useEntryForm<StockTransferToLocationFormValues, StockTransferToLocationResponse>({
+    module: CARGO_API_MODULE,
     defaultValues,
     documentLabel: "Stock transfer to location",
     saveRequest: (values) => stockTransferToLocationApi.save(toStockTransferToLocationRequest(values)),

@@ -1,5 +1,6 @@
 import { ENDPOINTS } from "@/shared/api";
 import { useEntryForm, useLookup, useSearchLookup } from "@/shared/hooks";
+import { CAB_SERVICE_API_MODULE } from "@/features/cab-service/shared";
 import { hertzInvoiceApi } from "../api/hertzInvoiceApi";
 import { toHertzInvoiceRequest } from "../api/hertzInvoiceMappers";
 import { defaultValues } from "../constants/hertzInvoiceConstants";
@@ -11,6 +12,7 @@ export function useHertzInvoice() {
   const locations = useLookup("locations", ENDPOINTS.locations);
   const accounts = useSearchLookup("accounts", ENDPOINTS.accounts);
   const entry = useEntryForm<HertzInvoiceFormValues, HertzInvoiceResponse>({
+    module: CAB_SERVICE_API_MODULE,
     defaultValues,
     documentLabel: "Hertz invoice",
     // Paise cha screen: save aadhi vicharto (doc section 7)

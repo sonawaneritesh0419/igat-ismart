@@ -2,6 +2,7 @@ import { Download, FileText, Printer } from "lucide-react";
 import { PERMISSIONS } from "@/shared/constants";
 import { useReportDownload } from "@/shared/hooks/useReportDownload";
 import type { ServerSort, TableFilters } from "@/shared/hooks/useServerTable";
+import type { ApiModule } from "@/shared/types";
 import { Button } from "./Button";
 import { PermissionGate } from "./PermissionGate";
 
@@ -14,13 +15,14 @@ type ReportDownloadButtonsProps = {
   fileName?: string;
   // Do not allow downloads before clicking Show.
   disabled?: boolean;
+  // Phase 14: kontya module cha report (module cha server vaparla jato)
+  module?: ApiModule;
 };
-
 
 // Print, PDF, Excel: The file is generated on the server; the button only downloads it.
 // Permission: Print = report:print, PDF and Excel = report:export.
-export function ReportDownloadButtons({ endpoints, filters, sort, fileName = "report", disabled }: ReportDownloadButtonsProps) {
-  const { download, running } = useReportDownload();
+export function ReportDownloadButtons({ endpoints, filters, sort, fileName = "report", disabled, module }: ReportDownloadButtonsProps) {
+  const { download, running } = useReportDownload(module);
   const params = { ...filters, sortBy: sort?.by, sortDir: sort?.dir };
 
   return (

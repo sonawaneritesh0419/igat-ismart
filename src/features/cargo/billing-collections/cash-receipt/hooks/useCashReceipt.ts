@@ -1,5 +1,6 @@
 import { ENDPOINTS } from "@/shared/api";
 import { useEntryForm, useLookup, useSearchLookup } from "@/shared/hooks";
+import { CARGO_API_MODULE } from "@/features/cargo/shared";
 import { cashReceiptApi } from "../api/cashReceiptApi";
 import { toCashReceiptRequest } from "../api/cashReceiptMappers";
 import { defaultValues } from "../constants/cashReceiptConstants";
@@ -12,6 +13,7 @@ export function useCashReceipt() {
   const employees = useLookup("employees", ENDPOINTS.employees);
   const agents = useSearchLookup("agents", ENDPOINTS.agents);
   const entry = useEntryForm<CashReceiptFormValues, CashReceiptResponse>({
+    module: CARGO_API_MODULE,
     defaultValues,
     documentLabel: "Cash receipt",
     // Paise cha screen: save aadhi vicharto (doc section 7)

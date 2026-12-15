@@ -1,5 +1,6 @@
 import { ReportDownloadButtons } from "@/shared/components/common";
 import { PageContainer } from "@/shared/components/layout";
+import { CARGO_API_MODULE } from "@/features/cargo/shared";
 import { dailyCollectionReportDownloads } from "../api/dailyCollectionReportApi";
 import { pageMeta } from "../constants/dailyCollectionReportConstants";
 import { useDailyCollectionReport } from "../hooks/useDailyCollectionReport";
@@ -21,7 +22,7 @@ export function DailyCollectionReportScreen() {
       />
       <DailyCollectionReportTable table={report.table} />
       <div className="action-bar">
-        <ReportDownloadButtons
+        <ReportDownloadButtons module={CARGO_API_MODULE}
           endpoints={dailyCollectionReportDownloads}
           filters={report.table.filters}
           sort={report.table.sort}

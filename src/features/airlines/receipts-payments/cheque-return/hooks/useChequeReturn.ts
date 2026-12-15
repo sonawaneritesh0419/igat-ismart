@@ -1,6 +1,7 @@
 import { ENDPOINTS } from "@/shared/api";
 import { fillFormValues, useEntryForm, useLookup, useSearchLookup } from "@/shared/hooks";
 import { cleanParams } from "@/shared/utils";
+import { AIRLINES_API_MODULE } from "@/features/airlines/shared";
 import { chequeReturnApi } from "../api/chequeReturnApi";
 import { toChequeReturnRequest } from "../api/chequeReturnMappers";
 import { defaultValues } from "../constants/chequeReturnConstants";
@@ -11,6 +12,7 @@ export function useChequeReturn() {
   const banks = useLookup("banks", ENDPOINTS.banks);
   const agents = useSearchLookup("agents", ENDPOINTS.agents);
   const entry = useEntryForm<ChequeReturnFormValues, ChequeReturnResponse>({
+    module: AIRLINES_API_MODULE,
     defaultValues,
     documentLabel: "Cheque return",
     // Paise cha screen: save aadhi vicharto (doc section 7)

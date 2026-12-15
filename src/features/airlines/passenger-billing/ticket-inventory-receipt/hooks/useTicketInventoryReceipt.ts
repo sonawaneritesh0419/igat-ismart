@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { ENDPOINTS } from "@/shared/api";
-import { useApi, useLookup } from "@/shared/hooks";
+import { useLookup } from "@/shared/hooks";
 import { applyFieldErrors } from "@/shared/utils";
+import { useAirlinesApi } from "@/features/airlines/shared";
 import { useAirlines } from "../../../shared";
 import { ticketInventoryReceiptApi } from "../api/ticketInventoryReceiptApi";
 import { toTicketInventoryReceiptFormData } from "../api/ticketInventoryReceiptMappers";
@@ -14,14 +15,14 @@ import type {
   TicketInventoryReceiptResponse,
 } from "../types/ticketInventoryReceipt.types";
 
-// Page hook (doc section 9): Combines the form, lookups, and save logic. No Axios or URLs are used in the screen.
+// Page hook (doc section 9): form, lookups aani save ekatra. Screen madhe Axios / URL nahi.
 export function useTicketInventoryReceipt() {
-  const api = useApi();
+  const api = useAirlinesApi();
   const airlines = useAirlines();
   const stockTypes = useLookup("stock-types", ENDPOINTS.stockTypes);
   const [received, setReceived] = useState<ReceivedStockRow[]>([]);
 
-  // VALIDATION: Disabled (zodResolver will be added here later)
+  // VALIDATION: Phase 8 pasun band (nantar zodResolver ithe lavaycha)
   const form = useForm<TicketInventoryReceiptFormValues>({ defaultValues });
 
   const save = async (values: TicketInventoryReceiptFormValues) => {
@@ -30,7 +31,7 @@ export function useTicketInventoryReceipt() {
       ticketInventoryReceiptApi.save(toTicketInventoryReceiptFormData(values)),
     );
     if (result.ok === false) {
-      // Show backend field errors below their respective fields.
+      // Backend che field errors tyach field khali (doc section 10, rule 13)
       if (result.error) applyFieldErrors(form.setError, result.error.fieldErrors);
       return false;
     }
@@ -55,7 +56,7 @@ export function useTicketInventoryReceipt() {
     return false;
   };
 
-// Cancel: Stop ongoing requests and reset the form 
+  // Cancel: chalu aslele calls thambavto aani form reset (doc section 19.3)
   const reset = () => {
     api.cancelAll();
     form.reset(defaultValues);

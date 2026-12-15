@@ -1,5 +1,6 @@
 import { ENDPOINTS } from "@/shared/api";
 import { useEntryForm, useLookup, useSearchLookup } from "@/shared/hooks";
+import { AIRLINES_API_MODULE } from "@/features/airlines/shared";
 import { chargeSlipApi } from "../api/chargeSlipApi";
 import { toChargeSlipRequest } from "../api/chargeSlipMappers";
 import { defaultValues } from "../constants/chargeSlipConstants";
@@ -11,6 +12,7 @@ export function useChargeSlip() {
   const employees = useLookup("employees", ENDPOINTS.employees);
   const accounts = useSearchLookup("accounts", ENDPOINTS.accounts);
   const entry = useEntryForm<ChargeSlipFormValues, ChargeSlipResponse>({
+    module: AIRLINES_API_MODULE,
     defaultValues,
     documentLabel: "Charge slip",
     // Paise cha screen: save aadhi vicharto (doc section 7)

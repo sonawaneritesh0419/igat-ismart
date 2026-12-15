@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { ApiRequest, PagedResponse, QueryParams, QueryValue, SortDirection } from "@/shared/types";
+import type { ApiModule, ApiRequest, PagedResponse, QueryParams, QueryValue, SortDirection } from "@/shared/types";
 import { useApi } from "./useApi";
 
 // =====================================================================
-// useServerTable: lists aani reports sathi page, page size, sort, filters (doc section 9).
-// Sagla paging / sorting / filter SERVER var hoto; browser kadhich sarva rows load karat nahi.
+// useServerTable: Page, page size, sorting, and filters for lists and reports (doc section 9).
+// All paging, sorting, and filtering happen on the SERVER; the browser never loads all rows.
 //   const table = useServerTable({ request: reportApi.list });
 //   <ReportFilter onShow={form.handleSubmit(table.applyFilters)} ... />
 //   <DataTable columns={columns} serverTable={table} />
@@ -20,8 +20,10 @@ type ServerTableOptions = {
   request: (params: QueryParams) => ApiRequest;
   initialFilters?: TableFilters;
   pageSize?: number;
-  // false (default): Show dabla tarach pahila call (report pages)
+  // false (default): // Show button is clicked (applies to report pages), so the first API call is made only then.
   autoLoad?: boolean;
+  // Which module the report belongs to (AIRLINES_API_MODULE, CARGO_API_MODULE...)
+  module?: ApiModule;
 };
 
 export type ServerTable<TRow> = {
@@ -48,14 +50,15 @@ export function useServerTable<TRow>({
   initialFilters = {},
   pageSize: initialPageSize = 20,
   autoLoad = false,
+  module,
 }: ServerTableOptions): ServerTable<TRow> {
-  const api = useApi();
+  const api = useApi({ module });
   const [filters, setFilters] = useState<TableFilters>(initialFilters);
   const [page, setPageState] = useState(1);
   const [pageSize, setPageSizeState] = useState(initialPageSize);
   const [sort, setSort] = useState<ServerSort>(null);
   const [hasShown, setHasShown] = useState(autoLoad);
-  // Show parat dabla (tech filters) tari navin call hava
+  // A new API call is needed even if Show is clicked again with the same filters.
   const [version, setVersion] = useState(0);
 
   const params = useMemo<QueryParams>(
@@ -73,7 +76,7 @@ export function useServerTable<TRow>({
   useEffect(() => {
     if (!hasShown) return;
     void get<PagedResponse<TRow>>(key, request(params));
-    // request screen kadun yeto; params / version badalle ki call
+    // Called by the screen; makes an API call when params or version changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasShown, params, version, key, get]);
 
@@ -81,7 +84,7 @@ export function useServerTable<TRow>({
 
   const applyFilters = useCallback((next: TableFilters) => {
     setFilters(next);
-    setPageState(1); // navin filter = page 1 (doc section 9)
+    setPageState(1); // New filter = page 1
     setHasShown(true);
     setVersion((value) => value + 1);
   }, []);
@@ -93,7 +96,7 @@ export function useServerTable<TRow>({
     setPageState(1);
   }, []);
 
-  // Pahila click: chadhta kram, dusra: utarta, tisra: sort kadhla
+  //First click: ascending order, second: descending order, third: removes sorting.
   const toggleSort = useCallback((columnId: string) => {
     setSort((current) => {
       if (!current || current.by !== columnId) return { by: columnId, dir: "asc" };
@@ -110,7 +113,7 @@ export function useServerTable<TRow>({
     setSort(null);
     setHasShown(autoLoad);
     resetKey(key);
-    // initialFilters suruvatichech vapraycha
+   // Use the initialFilters value only for the initial state.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoLoad, key, resetKey]);
 

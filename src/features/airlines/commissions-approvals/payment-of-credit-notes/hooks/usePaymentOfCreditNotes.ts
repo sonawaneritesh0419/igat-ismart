@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ENDPOINTS } from "@/shared/api";
 import { useEntryForm, useLookup } from "@/shared/hooks";
 import { cleanParams } from "@/shared/utils";
+import { AIRLINES_API_MODULE } from "@/features/airlines/shared";
 import { paymentOfCreditNotesApi } from "../api/paymentOfCreditNotesApi";
 import { toPaymentOfCreditNotesRequest } from "../api/paymentOfCreditNotesMappers";
 import { defaultValues } from "../constants/paymentOfCreditNotesConstants";
@@ -13,6 +14,7 @@ export function usePaymentOfCreditNotes() {
   const [rows, setRows] = useState<PaymentOfCreditNotesLine[]>([]);
   const [selected, setSelected] = useState<PaymentOfCreditNotesLine[]>([]);
   const entry = useEntryForm<PaymentOfCreditNotesFormValues, PaymentOfCreditNotesResponse>({
+    module: AIRLINES_API_MODULE,
     defaultValues,
     documentLabel: "Payment of credit notes",
     saveRequest: (values) => paymentOfCreditNotesApi.save(toPaymentOfCreditNotesRequest(values, selected.map((row) => row.id))),

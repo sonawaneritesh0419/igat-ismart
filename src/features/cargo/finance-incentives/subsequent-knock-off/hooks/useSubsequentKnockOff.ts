@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ENDPOINTS } from "@/shared/api";
 import { useEntryForm, useSearchLookup } from "@/shared/hooks";
 import { cleanParams } from "@/shared/utils";
+import { CARGO_API_MODULE } from "@/features/cargo/shared";
 import { subsequentKnockOffApi } from "../api/subsequentKnockOffApi";
 import { toSubsequentKnockOffRequest } from "../api/subsequentKnockOffMappers";
 import { defaultValues } from "../constants/subsequentKnockOffConstants";
@@ -13,6 +14,7 @@ export function useSubsequentKnockOff() {
   const [rows, setRows] = useState<SubsequentKnockOffLine[]>([]);
   const [selected, setSelected] = useState<SubsequentKnockOffLine[]>([]);
   const entry = useEntryForm<SubsequentKnockOffFormValues, SubsequentKnockOffResponse>({
+    module: CARGO_API_MODULE,
     defaultValues,
     documentLabel: "Subsequent knock off",
     saveRequest: (values) => subsequentKnockOffApi.save(toSubsequentKnockOffRequest(values, selected.map((row) => row.id))),

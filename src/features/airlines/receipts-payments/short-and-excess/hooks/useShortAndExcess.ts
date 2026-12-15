@@ -1,5 +1,6 @@
 import { ENDPOINTS } from "@/shared/api";
 import { useEntryForm, useLookup, useSearchLookup } from "@/shared/hooks";
+import { AIRLINES_API_MODULE } from "@/features/airlines/shared";
 import { shortAndExcessApi } from "../api/shortAndExcessApi";
 import { toShortAndExcessRequest } from "../api/shortAndExcessMappers";
 import { defaultValues } from "../constants/shortAndExcessConstants";
@@ -10,6 +11,7 @@ export function useShortAndExcess() {
   const accounts = useSearchLookup("accounts", ENDPOINTS.accounts);
   const costCentres = useLookup("cost-centres", ENDPOINTS.costCentres);
   const entry = useEntryForm<ShortAndExcessFormValues, ShortAndExcessResponse>({
+    module: AIRLINES_API_MODULE,
     defaultValues,
     documentLabel: "Short and excess",
     // Paise cha screen: save aadhi vicharto (doc section 7)

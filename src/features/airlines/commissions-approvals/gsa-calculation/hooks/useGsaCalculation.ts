@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ENDPOINTS } from "@/shared/api";
 import { useEntryForm, useLookup } from "@/shared/hooks";
 import { cleanParams } from "@/shared/utils";
+import { AIRLINES_API_MODULE } from "@/features/airlines/shared";
 import { gsaCalculationApi } from "../api/gsaCalculationApi";
 import { toGsaCalculationRequest } from "../api/gsaCalculationMappers";
 import { defaultValues } from "../constants/gsaCalculationConstants";
@@ -13,6 +14,7 @@ export function useGsaCalculation() {
   const locations = useLookup("locations", ENDPOINTS.locations);
   const [rows, setRows] = useState<GsaCalculationLine[]>([]);
   const entry = useEntryForm<GsaCalculationFormValues, GsaCalculationResponse>({
+    module: AIRLINES_API_MODULE,
     defaultValues,
     documentLabel: "GSA calculation",
     saveRequest: (values) => gsaCalculationApi.save(toGsaCalculationRequest(values)),
