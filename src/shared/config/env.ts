@@ -1,7 +1,13 @@
 import { z } from "zod";
 
-// Reads and validates all .env values in one place.
-// Other files use this env object instead of accessing import.meta.env directly.
+// Reads and validates .env values in one place.
+// Other code does not use import.meta.env directly; it only uses this "env" object.
+// (runtime configuration): .env values are fixed at build time.
+// So these are only DEFAULT values. When the app starts, public/config.json (dist/config.json on the server)
+// is loaded and its values override these defaults
+// (runtimeConfig.ts -> applyRuntimeConfig). When config.json changes, only a page
+// reload is required; no new build or redeployment is needed.
+
 const envSchema = z
   .object({
     VITE_API_BASE_URL: z.string().trim().default(""),
@@ -13,11 +19,11 @@ const envSchema = z
       .int()
       .positive()
       .default(15),
-    // Phase 12: mock mode madhe suddha he path khare server kade jatat (comma ne vegle).
-    // Udaharan: "/auth,/menu,/lookups" -> endpoint by endpoint real API var (doc section 11).
+    // Even in mock mode, these paths go to the real server (comma-separated).
+    // Example: "/auth,/menu,/lookups" -> Uses the real API endpoint by endpoint.
     VITE_MOCK_REAL_PATHS: z.string().trim().default(""),
-    // Phase 14: module-wise backend. Rikama = VITE_API_BASE_URL ch vaparto.
-    // Backend vegle services (Airlines, Cargo...) dila tar fakt ithe URL dya.
+    // Module-wise backend. Empty means VITE_API_BASE_URL is used.
+    // If the backend provides separate services (Airlines, Cargo...), add their URLs here.
     VITE_API_BASE_URL_AIRLINES: z.string().trim().default(""),
     VITE_API_BASE_URL_CARGO: z.string().trim().default(""),
     VITE_API_BASE_URL_CAB_SERVICE: z.string().trim().default(""),
@@ -28,7 +34,7 @@ const envSchema = z
     path: ["VITE_API_BASE_URL"],
   });
 
-// Rikami value ("") mhanje "value dili nahi" ase manto, mhanje default lagel.
+// An empty value ("") means "no value provided", so the default is used.
 function emptyToUndefined(value: string | undefined) {
   return value === undefined || value.trim() === "" ? undefined : value;
 }
@@ -49,14 +55,31 @@ if (!parsed.success) {
   throw new Error(`Invalid .env settings:\n${details}`);
 }
 
-export const env = {
+//  Settings that can be changed through config.json at runtime.
+export type RuntimeSettings = {
+  apiBaseUrl: string;
+  useMock: boolean;
+  sessionIdleTimeoutMin: number;
+  mockRealPaths: string[];
+  moduleBaseUrls: { airlines: string; cargo: string; "cab-service": string; masters: string };
+};
+
+export type Env = RuntimeSettings & {
+  // Build mode (development / production): This is fixed at build time.
+  readonly mode: string;
+  readonly isDev: boolean;
+};
+
+// The object itself remains the same (all imports use this object); only its values
+// change when config.json is loaded (applyRuntimeConfig).
+export const env: Env = {
   apiBaseUrl: parsed.data.VITE_API_BASE_URL,
   useMock: parsed.data.VITE_USE_MOCK === "true",
   sessionIdleTimeoutMin: parsed.data.VITE_SESSION_IDLE_TIMEOUT_MIN,
   mockRealPaths: parsed.data.VITE_MOCK_REAL_PATHS.split(",")
     .map((path) => path.trim())
     .filter(Boolean),
-  // Module cha swatacha server (rikama = apiBaseUrl). apiClient he vaparto.
+  //  Module-specific server (empty = apiBaseUrl). Used by apiClient.
   moduleBaseUrls: {
     airlines: parsed.data.VITE_API_BASE_URL_AIRLINES,
     cargo: parsed.data.VITE_API_BASE_URL_CARGO,
@@ -65,4 +88,4 @@ export const env = {
   },
   mode: import.meta.env.MODE,
   isDev: import.meta.env.DEV,
-} as const;
+};
