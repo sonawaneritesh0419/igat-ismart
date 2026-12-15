@@ -2,6 +2,9 @@
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
+// Business module: Which module the API call belongs to (Phase 14: module-wise API hooks).
+// useAirlinesApi, useCargoApi, useCabServiceApi, and useMastersApi attach the module name to the request.
+export type ApiModule = "airlines" | "cargo" | "cab-service" | "masters";
 
 // Query parameter value. Empty, null, and undefined values are not sent.
 export type QueryValue = string | number | boolean | null | undefined;
@@ -32,6 +35,8 @@ export type ApiError = {
   fieldErrors: ApiFieldErrors;
   requestId: string | null;
   cancelled: boolean;
+  // The module from which the error occurred (only when a module hook is used)
+  module?: ApiModule | null;
 };
 
 // State for a single key in useApi.

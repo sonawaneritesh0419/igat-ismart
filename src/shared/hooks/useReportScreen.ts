@@ -1,5 +1,5 @@
 import { useForm, type DefaultValues, type FieldValues } from "react-hook-form";
-import type { ApiRequest, QueryParams } from "@/shared/types";
+import type { ApiModule, ApiRequest, QueryParams } from "@/shared/types";
 import { useServerTable, type TableFilters } from "./useServerTable";
 
 // Report / query screens (doc section 9): filters form + server table.
@@ -10,13 +10,16 @@ export function useReportScreen<TFilters extends FieldValues, TRow>({
   request,
   autoLoad = false,
   pageSize = 20,
+  module,
 }: {
   defaultFilters: TFilters;
   request: (params: QueryParams) => ApiRequest;
   autoLoad?: boolean;
   pageSize?: number;
+  // Phase 14: kontya module cha report
+  module?: ApiModule;
 }) {
-  const table = useServerTable<TRow>({ request, autoLoad, pageSize });
+  const table = useServerTable<TRow>({ request, autoLoad, pageSize, module });
   const filterForm = useForm<TFilters>({ defaultValues: defaultFilters as DefaultValues<TFilters> });
   return {
     table,

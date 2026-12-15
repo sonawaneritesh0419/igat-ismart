@@ -1,6 +1,7 @@
 import { ENDPOINTS } from "@/shared/api";
 import { fillFormValues, useEntryForm, useLookup, useSearchLookup } from "@/shared/hooks";
 import { cleanParams } from "@/shared/utils";
+import { CARGO_API_MODULE } from "@/features/cargo/shared";
 import { deliveryOrderEntryApi } from "../api/deliveryOrderEntryApi";
 import { toDeliveryOrderEntryRequest } from "../api/deliveryOrderEntryMappers";
 import { defaultValues } from "../constants/deliveryOrderEntryConstants";
@@ -11,6 +12,7 @@ export function useDeliveryOrderEntry() {
   const agents = useSearchLookup("agents", ENDPOINTS.agents);
   const airlines = useLookup("airlines", ENDPOINTS.airlines);
   const entry = useEntryForm<DeliveryOrderEntryFormValues, DeliveryOrderEntryResponse>({
+    module: CARGO_API_MODULE,
     defaultValues,
     documentLabel: "Delivery order entry",
     // Paise cha screen: save aadhi vicharto (doc section 7)

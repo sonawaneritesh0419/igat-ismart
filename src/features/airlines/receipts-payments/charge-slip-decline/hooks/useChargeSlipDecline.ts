@@ -1,6 +1,7 @@
 import { ENDPOINTS } from "@/shared/api";
 import { fillFormValues, useEntryForm, useSearchLookup } from "@/shared/hooks";
 import { cleanParams } from "@/shared/utils";
+import { AIRLINES_API_MODULE } from "@/features/airlines/shared";
 import { chargeSlipDeclineApi } from "../api/chargeSlipDeclineApi";
 import { toChargeSlipDeclineRequest } from "../api/chargeSlipDeclineMappers";
 import { defaultValues } from "../constants/chargeSlipDeclineConstants";
@@ -10,6 +11,7 @@ import type { ChargeSlipDeclineDetails, ChargeSlipDeclineFormValues, ChargeSlipD
 export function useChargeSlipDecline() {
   const agents = useSearchLookup("agents", ENDPOINTS.agents);
   const entry = useEntryForm<ChargeSlipDeclineFormValues, ChargeSlipDeclineResponse>({
+    module: AIRLINES_API_MODULE,
     defaultValues,
     documentLabel: "Charge slip decline",
     // Paise cha screen: save aadhi vicharto (doc section 7)

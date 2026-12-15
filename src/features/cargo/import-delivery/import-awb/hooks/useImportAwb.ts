@@ -1,5 +1,6 @@
 import { ENDPOINTS } from "@/shared/api";
 import { useEntryForm, useLookup, useSearchLookup } from "@/shared/hooks";
+import { CARGO_API_MODULE } from "@/features/cargo/shared";
 import { importAwbApi } from "../api/importAwbApi";
 import { toImportAwbRequest } from "../api/importAwbMappers";
 import { defaultValues } from "../constants/importAwbConstants";
@@ -10,6 +11,7 @@ export function useImportAwb() {
   const airlines = useLookup("airlines", ENDPOINTS.airlines);
   const agents = useSearchLookup("agents", ENDPOINTS.agents);
   const entry = useEntryForm<ImportAwbFormValues, ImportAwbResponse>({
+    module: CARGO_API_MODULE,
     defaultValues,
     documentLabel: "Import AWB",
     saveRequest: (values) => importAwbApi.save(toImportAwbRequest(values)),

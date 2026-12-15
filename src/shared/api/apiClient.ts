@@ -8,7 +8,7 @@ import axios, {
 import { toast } from "sonner";
 import { env } from "@/shared/config";
 import { MESSAGES } from "@/shared/constants";
-import type { ApiError, ApiFieldErrors } from "@/shared/types";
+import type { ApiError, ApiFieldErrors, ApiModule } from "@/shared/types";
 import { AUTH_NO_REFRESH_URLS } from "./apiEndpoints";
 
 // =====================================================================
@@ -23,6 +23,9 @@ declare module "axios" {
     silent?: boolean;
     // Prevents retrying a request more than once after a 401 error.
     _retried?: boolean;
+    // Phase 14: kontya module cha call (useAirlinesApi, useCargoApi...). Module cha
+    // swatacha server .env madhe dila asel tar to vaparla jato.
+    module?: ApiModule;
   }
 }
 
@@ -70,9 +73,17 @@ const mockOrRealAdapter: AxiosAdapter = async (config) => {
 export const apiClient = axios.create({
   baseURL: env.apiBaseUrl || undefined,
   timeout: 30_000,
-  withCredentials: true, // Refresh token is stored in an httpOnly cookie.
+  withCredentials: true, // refresh token httpOnly cookie madhe asto (doc section 12)
   adapter: env.useMock ? mockOrRealAdapter : realAdapter,
 });
+
+// Module cha server: .env madhe VITE_API_BASE_URL_<MODULE> dila asel tar, nahitar common server
+export function moduleBaseUrl(
+  module: ApiModule | undefined,
+  urls: Readonly<Record<ApiModule, string>> = env.moduleBaseUrls,
+): string | undefined {
+  return module ? urls[module] || undefined : undefined;
+}
 
 function createRequestId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
@@ -86,6 +97,9 @@ function isNoRefreshUrl(url: string | undefined): boolean {
 // ---- Request interceptor: token, request id, context headers ----
 // Adds the token, request ID, and context headers to each request.
 apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  const ownServer = moduleBaseUrl(config.module);
+  if (ownServer) config.baseURL = ownServer;
+
   const headers = AxiosHeaders.from(config.headers);
   if (!headers.has("X-Request-Id")) headers.set("X-Request-Id", createRequestId());
 
@@ -141,12 +155,13 @@ function readServerMessage(data: unknown): string | null {
 }
 
 export function toApiError(error: unknown): ApiError {
+  const module = (error as { config?: { module?: ApiModule } } | null)?.config?.module ?? null;
   if (axios.isCancel(error)) {
-    return { status: null, message: "", fieldErrors: {}, requestId: null, cancelled: true };
+    return { status: null, message: "", fieldErrors: {}, requestId: null, cancelled: true, module };
   }
   if (!axios.isAxiosError(error)) {
     const message = error instanceof Error ? error.message : MESSAGES.unknownError;
-    return { status: null, message, fieldErrors: {}, requestId: null, cancelled: false };
+    return { status: null, message, fieldErrors: {}, requestId: null, cancelled: false, module };
   }
 
   const status = error.response?.status ?? null;
@@ -175,6 +190,7 @@ export function toApiError(error: unknown): ApiError {
     fieldErrors: readFieldErrors(data),
     requestId: readRequestId(error),
     cancelled: false,
+    module,
   };
 }
 
