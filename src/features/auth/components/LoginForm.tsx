@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { Link } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, LogIn } from "lucide-react";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
@@ -13,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/components/ui/select";
-import { MESSAGES } from "@/shared/constants";
+import { MESSAGES, ROUTE_PATHS } from "@/shared/constants";
 import { useFinancialYears } from "../hooks/useFinancialYears";
 import { useLogin } from "../hooks/useLogin";
 import type { LoginFormValues, LogoutReason } from "../types";
@@ -31,8 +32,7 @@ type LoginFormProps = {
   logoutReason: LogoutReason | null;
 };
 
-
-// Login form : Username, Password (show/hide), and Financial Year.
+// Login form : User name, Password (show/hide), Financial year.
 export function LoginForm({ logoutReason }: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const { submit, loading, error } = useLogin();
@@ -74,11 +74,11 @@ export function LoginForm({ logoutReason }: LoginFormProps) {
       )}
 
       <Field data-invalid={!!errors.userName}>
-        <FieldLabel htmlFor="login-userName">User name</FieldLabel>
+        <FieldLabel htmlFor="login-userName">User name / Email / Mobile</FieldLabel>
         <Input
           id="login-userName"
           autoComplete="username"
-          placeholder="Enter user name"
+          placeholder="Enter user name, email or mobile number"
           className="h-11"
           aria-invalid={!!errors.userName}
           disabled={loading}
@@ -88,7 +88,15 @@ export function LoginForm({ logoutReason }: LoginFormProps) {
       </Field>
 
       <Field data-invalid={!!errors.password}>
-        <FieldLabel htmlFor="login-password">Password</FieldLabel>
+        <div className="flex items-center justify-between gap-2">
+          <FieldLabel htmlFor="login-password">Password</FieldLabel>
+          <Link
+            to={ROUTE_PATHS.forgotPassword}
+            className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Forgot password?
+          </Link>
+        </div>
         <div className="relative">
           <Input
             id="login-password"

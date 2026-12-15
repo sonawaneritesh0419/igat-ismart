@@ -5,7 +5,7 @@ export const ROUTE_ID = "masters.change-password";
 
 export const pageMeta = pageMetaFromRoute(
   ROUTE_ID,
-  "Change your password. After the change, every session signs out and you sign in again.",
+  "Update your account password securely. After the change, every session signs out and you sign in again.",
 );
 
 export const FORM_ID = "change-password-form";

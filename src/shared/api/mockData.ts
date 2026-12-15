@@ -1,6 +1,7 @@
 import { ALL_PERMISSIONS, PERMISSIONS } from "@/shared/constants/permissions";
 import { ENDPOINTS } from "./apiEndpoints";
-import type { AuthUser, FinancialYear, LookupOption, MenuItem } from "@/shared/types";
+import type { AuthUser, FinancialYear, LookupOption, MenuItem, UserProfile } from "@/shared/types";
+
 // =====================================================================
 // mockData.ts: All application mock data is maintained in a single file (doc section 11).
 // mockAdapter.ts uses this data when VITE_USE_MOCK=true.
@@ -8,7 +9,7 @@ import type { AuthUser, FinancialYear, LookupOption, MenuItem } from "@/shared/t
 // =====================================================================
 
 // ===== Auth =====
-// All mock users use the password: demo123 (fakt mock mode madhe)
+// All mock users use the password: demo123 (mock mode only).
 export const MOCK_PASSWORD = "demo123";
 
 const OPERATOR_PERMISSIONS = [
@@ -47,6 +48,52 @@ export const mockUsers: AuthUser[] = [
     permissions: [PERMISSIONS.CARGO_ACCESS, ...OPERATOR_PERMISSIONS],
     location: "Delhi",
   },
+];
+
+// My Profile data mapped by user ID. Login supports user name, email, or mobile number.
+export const mockProfiles: Record<string, UserProfile> = {
+  "u-admin": {
+    employeeId: "EMP-0001",
+    fullName: "Admin User",
+    gender: "male",
+    dateOfBirth: "1985-06-15",
+    email: "admin@igat.example",
+    mobile: "9876500001",
+    department: "IT",
+    designation: "System Administrator",
+  },
+  "u-airlines": {
+    employeeId: "EMP-0102",
+    fullName: "Airlines Operator",
+    gender: "female",
+    dateOfBirth: "1992-02-20",
+    email: "airlines.user@igat.example",
+    mobile: "9876500002",
+    department: "AIR",
+    designation: "Billing Executive",
+  },
+  "u-cargo": {
+    employeeId: "EMP-0203",
+    fullName: "Cargo Operator",
+    gender: "male",
+    dateOfBirth: "1990-11-05",
+    email: "cargo.user@igat.example",
+    mobile: "9876500003",
+    department: "CGO",
+    designation: "Cargo Accounts Executive",
+  },
+};
+
+// Mock OTP for Forgot Password (mock mode only; the actual OTP is sent by email or SMS).
+export const MOCK_OTP = "123456";
+
+export const mockDepartments: LookupOption[] = [
+  { code: "FIN", name: "Finance & Accounts" },
+  { code: "AIR", name: "Airlines Billing" },
+  { code: "CGO", name: "Cargo" },
+  { code: "CAB", name: "Cab Services" },
+  { code: "IT", name: "Information Technology" },
+  { code: "HR", name: "Human Resources" },
 ];
 
 export const mockFinancialYears: FinancialYear[] = [
@@ -859,7 +906,7 @@ export const mockAccounts: LookupOption[] = [
   { code: "5004", name: "Short and excess" },
 ];
 
-// ===== screens che mock (generated list) =====
+// ===== Mock data for screens (generated list) =====
 // Each screen: save (POST), list / report (GET), Get details, approve / reject.
 export type MockScreen = {
   endpoint: keyof typeof ENDPOINTS;
@@ -951,4 +998,4 @@ export const MOCK_SCREENS: MockScreen[] = [
   {"endpoint": "cargoAwbReport", "prefix": "AR", "kind": "report", "columns": [["awb", "text"], ["airline", "text"], ["location", "text"], ["date", "date"], ["weight", "number"]]},
   {"endpoint": "cargoPaymentOfAgentCreditNotes", "prefix": "POAC", "kind": "entry", "columns": [["agent", "text"], ["creditNote", "text"], ["date", "date"], ["amount", "amount"]]},
 ];
-// =====  End screens che mock (generated list) =====
+// =====  End of mock data for screens (generated list) =====

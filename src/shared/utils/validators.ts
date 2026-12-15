@@ -2,10 +2,10 @@ import { z } from "zod";
 import { isValidApiDate } from "./formatDate";
 
 // =====================================================================
-// Sarva screens sathi samaik niyam (doc section 10 aani 12): PAN, GSTIN, pincode,
-// email, phone, IATA code, amount, date, date range. Zod schema madhe vapra:
+// Common validation rules for all screens : PAN, GSTIN, pincode,
+// email, phone, IATA code, amount, date, and date range. Use these in Zod schemas:
 //   pan: v.pan(),  amount: v.amount(),  remarks: v.optionalText()
-// Message English madhe (wireframe pramane).
+// Messages are in English (as per the wireframe).
 // =====================================================================
 
 export const PATTERNS = {
@@ -21,7 +21,7 @@ export const PATTERNS = {
 
 const upper = (value: string) => value.trim().toUpperCase();
 
-// Rikama text -> undefined (optional field payload madhun suttel: doc section 10, rule 2)
+// Empty text -> undefined (the optional field will be omitted from the payload)
 const emptyToUndefined = (value: unknown) =>
   typeof value === "string" && value.trim() === "" ? undefined : value;
 
@@ -29,7 +29,7 @@ export const v = {
   // Required text
   text: (message = "This field is required") => z.string().trim().min(1, message),
 
-  // Optional text: rikama asel tar undefined
+  //  Optional text: returns undefined when empty.
   optionalText: () => z.preprocess(emptyToUndefined, z.string().trim().optional()),
 
   // Required choice (dropdown / lookup code)
@@ -55,7 +55,7 @@ export const v = {
   iataAgentCode: (message = "Enter a valid 7 or 8 digit IATA code") =>
     z.string().trim().regex(PATTERNS.iataAgentCode, message),
 
-  // Rakkam decimal text madhe, kamal 2 decimals. allowZero=false asel tar 0 chalnar nahi
+  // Amount as decimal text, with a maximum of 2 decimal places. If allowZero=false, 0 is not allowed.
   amount: (options?: { allowZero?: boolean; allowNegative?: boolean; message?: string }) => {
     const message = options?.message ?? "Enter a valid amount";
     const pattern = options?.allowNegative ? PATTERNS.signedAmount : PATTERNS.amount;
@@ -71,7 +71,7 @@ export const v = {
   optionalAmount: (message = "Enter a valid amount") =>
     z.preprocess(emptyToUndefined, z.string().trim().regex(PATTERNS.amount, message).optional()),
 
-  // Purna sankhya (Series from, Pieces...)
+  //  Whole number (Series from, Pieces...)
   integer: (message = "Enter a whole number") => z.string().trim().regex(/^\d+$/, message),
 
   date: (message = "Choose a date") =>
@@ -86,8 +86,8 @@ export const v = {
   checkbox: () => z.boolean().default(false),
 };
 
-// "To" taarikh "From" chya aadhi nako (Validity to, Date to: doc section 10).
-// Schema var .superRefine(dateRangeRule("fromDate", "toDate")) asa vapra.
+// The "To" date must not be before the "From" date (Validity to, Date to).
+// Use it on a schema like .superRefine(dateRangeRule("fromDate", "toDate")).
 export function dateRangeRule<T extends Record<string, unknown>>(
   fromKey: keyof T & string,
   toKey: keyof T & string,
@@ -102,7 +102,7 @@ export function dateRangeRule<T extends Record<string, unknown>>(
   };
 }
 
-// "Series to" "Series from" peksha kami nako
+// "Series to" must not be less than "Series from".
 export function numberRangeRule<T extends Record<string, unknown>>(
   fromKey: keyof T & string,
   toKey: keyof T & string,
@@ -128,4 +128,36 @@ export function sameValueRule<T extends Record<string, unknown>>(
       ctx.addIssue({ code: "custom", path: [confirmKey], message });
     }
   };
+}
+
+// ---- Password requirements (Change password, Reset password) ----
+// A single list: both the live checklist on the screen and the mock server use it.
+// The actual rule is enforced by the backend; client-side validation follows the Phase 8+ decision.
+export const PASSWORD_RULES = [
+  { id: "length", label: "Minimum 8 characters", test: (value: string) => value.length >= 8 },
+  { id: "upper", label: "At least one uppercase letter (A–Z)", test: (value: string) => /[A-Z]/.test(value) },
+  { id: "lower", label: "At least one lowercase letter (a–z)", test: (value: string) => /[a-z]/.test(value) },
+  { id: "number", label: "At least one number (0–9)", test: (value: string) => /[0-9]/.test(value) },
+  {
+    id: "special",
+    label: "At least one special character (@, #, $, etc.)",
+    test: (value: string) => /[^A-Za-z0-9\s]/.test(value),
+  },
+] as const;
+
+export function isStrongPassword(value: string): boolean {
+  return PASSWORD_RULES.every((rule) => rule.test(value));
+}
+
+// ---- Partially mask the destination where the OTP was sent (u***@gmail.com, 99****7578) ----
+export function maskEmail(email: string): string {
+  const [name, domain] = email.trim().split("@");
+  if (!name || !domain) return "***";
+  return `${name[0]}***@${domain}`;
+}
+
+export function maskMobile(mobile: string): string {
+  const digits = mobile.replace(/\D/g, "");
+  if (digits.length < 6) return "******";
+  return `${digits.slice(0, 2)}${"*".repeat(digits.length - 6)}${digits.slice(-4)}`;
 }

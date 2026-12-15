@@ -7,8 +7,8 @@ import type { ChangePasswordValues } from "../types";
 import { useAuthDispatch } from "./useAuth";
 
 
-// All sessions end when the password changes, and the user must log in again.
-// The Change Password page (Masters > Employees & Access) will use this hook.
+// When the password changes, all sessions are signed out, and the user must log in again.
+// This hook will be used by the Change Password page (Masters > Employees & Access).
 
 export function useChangePassword() {
   const dispatch = useAuthDispatch();
@@ -17,16 +17,18 @@ export function useChangePassword() {
 
   const submit = useCallback(
     async (values: ChangePasswordValues) => {
-      if (loading) return false;
+      if (loading) return null;
       setLoading(true);
       setError(null);
       try {
-        await authApi.changePassword(values.currentPassword, values.newPassword);
+        await authApi.changePassword(values);
         await dispatch(logout("password-changed"));
-        return true;
+        return null;
       } catch (caught) {
-        setError(toApiError(caught));
-        return false;
+        // Returns the error so the screen can display field errors below the respective fields.
+        const apiError = toApiError(caught);
+        setError(apiError);
+        return apiError;
       } finally {
         setLoading(false);
       }

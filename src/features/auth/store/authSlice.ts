@@ -131,6 +131,10 @@ const authSlice = createSlice({
     setLocation(state, action: PayloadAction<string>) {
       state.location = action.payload;
     },
+    // Update the header with the new name after saving My Profile.
+    displayNameChanged(state, action: PayloadAction<string>) {
+      if (state.user) state.user.displayName = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -147,7 +151,7 @@ const authSlice = createSlice({
   },
 });
 
-export const { clearLogoutReason, setFinancialYear, setLocation } = authSlice.actions;
+export const { clearLogoutReason, setFinancialYear, setLocation, displayNameChanged } = authSlice.actions;
 export const authReducer = authSlice.reducer;
 
 // ---- Selectors ----

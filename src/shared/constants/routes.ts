@@ -1,26 +1,18 @@
 import type { Permission } from "./permissions";
 
 // =====================================================================
-// Route registry: sarva routes chi EKACH list (doc section 6).
-// Router (app/routes/*.routes.tsx) aani sidebar menu doghehi hich list vapartat,
-// mhanun URL, menu aani permissions kadhich ekmekanpasun vegle hot nahit.
+// Route registry: A SINGLE list of all routes.
+// Both the Router (app/routes/*.routes.tsx) and the sidebar menu use this same list,
+// so URLs, menu items, and permissions always stay in sync.
 //
-// Lazy page imports ithe nahit: shared/ he pages/ import karu shakat nahi
-// (doc section 4, rule 1). Te app/routes/*.routes.tsx madhe aahet.
-// =====================================================================
-
-
-// =====================================================================
-// Route registry: A single list of all application routes.
-// Both the Router (app/routes/*.routes.tsx) and the sidebar menu use this list.
-// This keeps URLs, menu items, and permissions consistent across the app.
-//
-// Lazy page imports are not included here because shared/ cannot import pages/
-// They are handled in app/routes/*.routes.tsx.
+// Lazy page imports are not allowed here: shared/ cannot import pages/
+// They are maintained in app/routes/*.routes.tsx.
 // =====================================================================
 
 export const ROUTE_PATHS = {
   login: "/login",
+  // Account pages accessible without login (outside the registry, like Profile).
+  forgotPassword: "/forgot-password",
   dashboard: "/dashboard",
   profile: "/profile",
   unauthorized: "/unauthorized",

@@ -30,3 +30,36 @@ export type ChangePasswordValues = {
   newPassword: string;
   confirmPassword: string;
 };
+
+// ---- OTP, Forgot / Reset password, My profile ----
+export type OtpChannel = "email" | "mobile";
+
+// Details of the OTP sent by the server (the OTP itself is never returned).
+export type OtpChallenge = {
+  challengeId: string;
+  channel: OtpChannel;
+  maskedTarget: string; // u***@gmail.com, 99****7578
+  expiresInSec: number; // 600 (10 minute)
+  resendAfterSec: number; // 60
+  attemptsLeft: number; // 3
+};
+
+export type ForgotPasswordFormValues = {
+  channel: OtpChannel;
+  identifier: string;
+};
+
+export type ResetPasswordFormValues = {
+  newPassword: string;
+  confirmPassword: string;
+};
+
+export type ProfileFormValues = {
+  fullName: string;
+  gender: string;
+  dateOfBirth: string;
+  email: string;
+  mobile: string;
+  department: string;
+  designation: string;
+};
