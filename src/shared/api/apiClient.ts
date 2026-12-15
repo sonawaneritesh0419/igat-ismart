@@ -23,8 +23,8 @@ declare module "axios" {
     silent?: boolean;
     // Prevents retrying a request more than once after a 401 error.
     _retried?: boolean;
-    // Phase 14: kontya module cha call (useAirlinesApi, useCargoApi...). Module cha
-    // swatacha server .env madhe dila asel tar to vaparla jato.
+    //  The module associated with this API call (useAirlinesApi, useCargoApi...).
+    // If the module has its own server URL configured in .env, that URL is used.
     module?: ApiModule;
   }
 }
@@ -70,14 +70,15 @@ const mockOrRealAdapter: AxiosAdapter = async (config) => {
   return mockAdapter(config, realAdapter);
 };
 
+// The server URL and mock/real settings are read from env at request time,
+// not at creation time, so values from config.json are applied.
 export const apiClient = axios.create({
-  baseURL: env.apiBaseUrl || undefined,
   timeout: 30_000,
   withCredentials: true, // refresh token httpOnly cookie madhe asto (doc section 12)
-  adapter: env.useMock ? mockOrRealAdapter : realAdapter,
+  adapter: (config) => (env.useMock ? mockOrRealAdapter : realAdapter)(config),
 });
 
-// Module cha server: .env madhe VITE_API_BASE_URL_<MODULE> dila asel tar, nahitar common server
+// Module-specific server: Uses VITE_API_BASE_URL_<MODULE> from .env if available; otherwise, uses the common server.
 export function moduleBaseUrl(
   module: ApiModule | undefined,
   urls: Readonly<Record<ApiModule, string>> = env.moduleBaseUrls,
@@ -95,10 +96,9 @@ function isNoRefreshUrl(url: string | undefined): boolean {
 }
 
 // ---- Request interceptor: token, request id, context headers ----
-// Adds the token, request ID, and context headers to each request.
 apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-  const ownServer = moduleBaseUrl(config.module);
-  if (ownServer) config.baseURL = ownServer;
+  // Module-specific server, otherwise the common server (config.json / .env)
+  config.baseURL = moduleBaseUrl(config.module) ?? (env.apiBaseUrl || undefined);
 
   const headers = AxiosHeaders.from(config.headers);
   if (!headers.has("X-Request-Id")) headers.set("X-Request-Id", createRequestId());

@@ -1,0 +1,12 @@
+{
+  "apiBaseUrl": null,
+  "useMock": null,
+  "sessionIdleTimeoutMin": null,
+  "mockRealPaths": null,
+  "moduleBaseUrls": {
+    "airlines": null,
+    "cargo": null,
+    "cab-service": null,
+    "masters": null
+  }
+}
