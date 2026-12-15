@@ -1,5 +1,6 @@
 import { ENDPOINTS } from "@/shared/api";
 import { useEntryForm, useLookup } from "@/shared/hooks";
+import { AIRLINES_API_MODULE } from "@/features/airlines/shared";
 import { ticketDetailsApi } from "../api/ticketDetailsApi";
 import { toTicketDetailsRequest } from "../api/ticketDetailsMappers";
 import { defaultValues } from "../constants/ticketDetailsConstants";
@@ -10,6 +11,7 @@ export function useTicketDetails() {
   const airlines = useLookup("airlines", ENDPOINTS.airlines);
   const costCentres = useLookup("cost-centres", ENDPOINTS.costCentres);
   const entry = useEntryForm<TicketDetailsFormValues, TicketDetailsResponse>({
+    module: AIRLINES_API_MODULE,
     defaultValues,
     documentLabel: "Ticket details",
     // Paise cha screen: save aadhi vicharto (doc section 7)

@@ -1,5 +1,6 @@
 import { ENDPOINTS } from "@/shared/api";
 import { useEntryForm, useLookup, useSearchLookup } from "@/shared/hooks";
+import { CARGO_API_MODULE } from "@/features/cargo/shared";
 import { parametricSetupApi } from "../api/parametricSetupApi";
 import { toParametricSetupRequest } from "../api/parametricSetupMappers";
 import { defaultValues } from "../constants/parametricSetupConstants";
@@ -11,6 +12,7 @@ export function useParametricSetup() {
   const banks = useLookup("banks", ENDPOINTS.banks);
   const accounts = useSearchLookup("accounts", ENDPOINTS.accounts);
   const entry = useEntryForm<ParametricSetupFormValues, ParametricSetupResponse>({
+    module: CARGO_API_MODULE,
     defaultValues,
     documentLabel: "Parametric setup",
     saveRequest: (values) => parametricSetupApi.save(toParametricSetupRequest(values)),

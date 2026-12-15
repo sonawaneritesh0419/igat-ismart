@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ENDPOINTS } from "@/shared/api";
 import { useEntryForm, useLookup, useSearchLookup } from "@/shared/hooks";
 import { cleanParams } from "@/shared/utils";
+import { CARGO_API_MODULE } from "@/features/cargo/shared";
 import { adviceToHoApi } from "../api/adviceToHoApi";
 import { toAdviceToHoRequest } from "../api/adviceToHoMappers";
 import { defaultValues } from "../constants/adviceToHoConstants";
@@ -14,6 +15,7 @@ export function useAdviceToHo() {
   const [rows, setRows] = useState<AdviceToHoLine[]>([]);
   const [selected, setSelected] = useState<AdviceToHoLine[]>([]);
   const entry = useEntryForm<AdviceToHoFormValues, AdviceToHoResponse>({
+    module: CARGO_API_MODULE,
     defaultValues,
     documentLabel: "Advice to HO",
     saveRequest: (values) => adviceToHoApi.save(toAdviceToHoRequest(values, selected.map((row) => row.id))),

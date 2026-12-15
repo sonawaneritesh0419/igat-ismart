@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useEntryForm } from "@/shared/hooks";
 import { cleanParams } from "@/shared/utils";
+import { AIRLINES_API_MODULE } from "@/features/airlines/shared";
 import { refundAdviceToHoApi } from "../api/refundAdviceToHoApi";
 import { toRefundAdviceToHoRequest } from "../api/refundAdviceToHoMappers";
 import { defaultValues } from "../constants/refundAdviceToHoConstants";
@@ -11,6 +12,7 @@ export function useRefundAdviceToHo() {
   const [rows, setRows] = useState<RefundAdviceToHoLine[]>([]);
   const [selected, setSelected] = useState<RefundAdviceToHoLine[]>([]);
   const entry = useEntryForm<RefundAdviceToHoFormValues, RefundAdviceToHoResponse>({
+    module: AIRLINES_API_MODULE,
     defaultValues,
     documentLabel: "Refund advice to HO",
     saveRequest: (values) => refundAdviceToHoApi.save(toRefundAdviceToHoRequest(values, selected.map((row) => row.id))),

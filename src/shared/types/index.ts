@@ -1,6 +1,7 @@
 export type { BreadcrumbEntry, PageMeta, MenuItem, LookupOption, SelectLookup, SearchLookup, KpiWidgetData, ChartWidgetData } from "./common.types";
 export type {
   HttpMethod,
+  ApiModule,
   QueryValue,
   QueryParams,
   ApiRequest,

@@ -1,22 +1,34 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiClient, toApiError } from "@/shared/api/apiClient";
-import type { ApiRequest, ApiResult, CallState, HttpMethod } from "@/shared/types";
+import type { ApiModule, ApiRequest, ApiResult, CallState, HttpMethod } from "@/shared/types";
 import { cleanParams, fillPathParams } from "@/shared/utils";
 
 // =====================================================================
-// useApi: A single reusable hook for all API calls.
+// useApi: sarva server calls sathi EKACH reusable hook (doc section 9).
 //
 //   const api = useApi();
 //   api.get("airlines", { url: ENDPOINTS.airlines });
 //   api.post("save", myApi.save(body));
-//   api.state.save.loading   // Loading state for the "save" call only
+//   api.state.save.loading   // fakt "save" call cha loading
 //
-// Rules:
-// - Each call has a unique key with its own data, loading, and error state.
-// - GET: A new call with the same key cancels the previous call (latest call wins).
-// - POST/PUT/PATCH/DELETE: Ignore new calls if the same key is already running (prevents double clicks).
-// - When leaving the page, cancel all running calls. Cancelled calls are not treated as errors.
+// Niyam:
+// - Pratyek call la ek nav (key) asta; tyachi state (data, loading, error) vegli asate.
+// - GET: tyach key cha navin call juna call cancel karto (shevatcha call jinkto).
+// - POST/PUT/PATCH/DELETE: tyach key cha call chalu asel tar dusra call ignore (double click).
+// - Page sodla ki sagle chalu calls cancel; cancel jhalela call error mhanun dakhavat nahi.
+//
+// Phase 14: module-wise. Screens he thet vaparat nahit; tyanchya module cha hook vapartat:
+//   Airlines        -> useAirlinesApi()    (features/airlines/shared)
+//   Cargo           -> useCargoApi()       (features/cargo/shared)
+//   Cab Service     -> useCabServiceApi()  (features/cab-service/shared)
+//   Masters & Common-> useMastersApi()     (features/masters/shared)
+// Te sagle ha ch engine vapartat: useApi({ module: "cargo" }).
 // =====================================================================
+
+export type UseApiOptions = {
+  // Kontya module cha call: request la jodla jato (module cha server, error madhe module)
+  module?: ApiModule;
+};
 
 const IDLE: CallState = {
   data: null,
@@ -28,7 +40,9 @@ const IDLE: CallState = {
 
 type StateMap = Record<string, CallState>;
 
-export function useApi() {
+export type ApiHook = ReturnType<typeof useApi>;
+
+export function useApi({ module }: UseApiOptions = {}) {
   const [states, setStates] = useState<StateMap>({});
   const controllers = useRef(new Map<string, AbortController>());
   const runningWrites = useRef(new Map<string, AbortController>());
@@ -79,6 +93,7 @@ export function useApi() {
           responseType: request.responseType ?? "json",
           silent: request.silent,
           signal: controller.signal,
+          module,
         });
         const data = (response.data ?? null) as TData | null;
         const isEmpty = data === null;
@@ -101,7 +116,7 @@ export function useApi() {
         if (!isRead && runningWrites.current.get(key) === controller) runningWrites.current.delete(key);
       }
     },
-    [setKey],
+    [setKey, module],
   );
 
   const cancel = useCallback(
@@ -139,7 +154,7 @@ export function useApi() {
     [cancel],
   );
 
-  // New keys always have a state (idle), never undefined.
+  // Navin key sathi suddha "state.save" nehmi milte (idle state), undefined nahi.
   const state = useMemo(
     () =>
       new Proxy(states, {
@@ -174,7 +189,7 @@ export function useApi() {
   );
 
   return useMemo(
-    () => ({ ...methods, state, stateOf, cancel, cancelAll, reset }),
-    [methods, state, stateOf, cancel, cancelAll, reset],
+    () => ({ ...methods, state, stateOf, cancel, cancelAll, reset, module: module ?? null }),
+    [methods, state, stateOf, cancel, cancelAll, reset, module],
   );
 }

@@ -1,5 +1,6 @@
 import { ENDPOINTS } from "@/shared/api";
 import { useEntryForm, useLookup, useSearchLookup } from "@/shared/hooks";
+import { CARGO_API_MODULE } from "@/features/cargo/shared";
 import { stockTransferToIataAgentApi } from "../api/stockTransferToIataAgentApi";
 import { toStockTransferToIataAgentRequest } from "../api/stockTransferToIataAgentMappers";
 import { defaultValues } from "../constants/stockTransferToIataAgentConstants";
@@ -10,6 +11,7 @@ export function useStockTransferToIataAgent() {
   const airlines = useLookup("airlines", ENDPOINTS.airlines);
   const agents = useSearchLookup("agents", ENDPOINTS.agents);
   const entry = useEntryForm<StockTransferToIataAgentFormValues, StockTransferToIataAgentResponse>({
+    module: CARGO_API_MODULE,
     defaultValues,
     documentLabel: "Stock transfer to IATA agent",
     saveRequest: (values) => stockTransferToIataAgentApi.save(toStockTransferToIataAgentRequest(values)),

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ENDPOINTS } from "@/shared/api";
 import { useEntryForm, useLookup } from "@/shared/hooks";
 import { cleanParams } from "@/shared/utils";
+import { AIRLINES_API_MODULE } from "@/features/airlines/shared";
 import { orCommissionApi } from "../api/orCommissionApi";
 import { toOrCommissionRequest } from "../api/orCommissionMappers";
 import { defaultValues } from "../constants/orCommissionConstants";
@@ -13,6 +14,7 @@ export function useOrCommission() {
   const locations = useLookup("locations", ENDPOINTS.locations);
   const [rows, setRows] = useState<OrCommissionLine[]>([]);
   const entry = useEntryForm<OrCommissionFormValues, OrCommissionResponse>({
+    module: AIRLINES_API_MODULE,
     defaultValues,
     documentLabel: "OR commission",
     saveRequest: (values) => orCommissionApi.save(toOrCommissionRequest(values)),

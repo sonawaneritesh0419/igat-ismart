@@ -4,8 +4,8 @@ import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { getRoute } from "@/shared/constants";
-import { useApi } from "@/shared/hooks";
 import { applyFieldErrors } from "@/shared/utils";
+import { useAirlinesApi } from "@/features/airlines/shared";
 import { saleInvoiceApi } from "../api/saleInvoiceApi";
 import { toSaleInvoiceRequest } from "../api/saleInvoiceMappers";
 import { defaultValues, TICKET_DETAILS_ROUTE_ID } from "../constants/saleInvoiceDefaults";
@@ -22,7 +22,7 @@ type Options = {
 };
 
 export function useSaleInvoiceActions({ form, costCentreName, onSaved }: Options) {
-  const api = useApi();
+  const api = useAirlinesApi();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [pending, setPending] = useState<SaleInvoiceFormValues | null>(null);

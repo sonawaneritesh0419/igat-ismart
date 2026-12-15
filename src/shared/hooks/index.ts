@@ -1,4 +1,4 @@
-export { useApi } from "./useApi";
+export { useApi, type ApiHook, type UseApiOptions } from "./useApi";
 export { useIsMobile } from "./use-mobile";
 export { usePermission } from "./usePermission";
 export { useMenu, filterMenu } from "./useMenu";

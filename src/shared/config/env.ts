@@ -13,16 +13,22 @@ const envSchema = z
       .int()
       .positive()
       .default(15),
-    // Even in mock mode, these paths send requests to the real server (comma-separated).
-    // Example: "/auth,/menu,/lookups" -> Uses the real API endpoint by endpoint.
+    // Phase 12: mock mode madhe suddha he path khare server kade jatat (comma ne vegle).
+    // Udaharan: "/auth,/menu,/lookups" -> endpoint by endpoint real API var (doc section 11).
     VITE_MOCK_REAL_PATHS: z.string().trim().default(""),
+    // Phase 14: module-wise backend. Rikama = VITE_API_BASE_URL ch vaparto.
+    // Backend vegle services (Airlines, Cargo...) dila tar fakt ithe URL dya.
+    VITE_API_BASE_URL_AIRLINES: z.string().trim().default(""),
+    VITE_API_BASE_URL_CARGO: z.string().trim().default(""),
+    VITE_API_BASE_URL_CAB_SERVICE: z.string().trim().default(""),
+    VITE_API_BASE_URL_MASTERS: z.string().trim().default(""),
   })
   .refine((v) => v.VITE_USE_MOCK === "true" || v.VITE_API_BASE_URL !== "", {
     message: "VITE_API_BASE_URL is required when VITE_USE_MOCK is false",
     path: ["VITE_API_BASE_URL"],
   });
 
-// Empty values ("") are treated as missing, so the default value is used.
+// Rikami value ("") mhanje "value dili nahi" ase manto, mhanje default lagel.
 function emptyToUndefined(value: string | undefined) {
   return value === undefined || value.trim() === "" ? undefined : value;
 }
@@ -32,6 +38,10 @@ const parsed = envSchema.safeParse({
   VITE_USE_MOCK: emptyToUndefined(import.meta.env.VITE_USE_MOCK),
   VITE_SESSION_IDLE_TIMEOUT_MIN: emptyToUndefined(import.meta.env.VITE_SESSION_IDLE_TIMEOUT_MIN),
   VITE_MOCK_REAL_PATHS: emptyToUndefined(import.meta.env.VITE_MOCK_REAL_PATHS),
+  VITE_API_BASE_URL_AIRLINES: emptyToUndefined(import.meta.env.VITE_API_BASE_URL_AIRLINES),
+  VITE_API_BASE_URL_CARGO: emptyToUndefined(import.meta.env.VITE_API_BASE_URL_CARGO),
+  VITE_API_BASE_URL_CAB_SERVICE: emptyToUndefined(import.meta.env.VITE_API_BASE_URL_CAB_SERVICE),
+  VITE_API_BASE_URL_MASTERS: emptyToUndefined(import.meta.env.VITE_API_BASE_URL_MASTERS),
 });
 
 if (!parsed.success) {
@@ -46,6 +56,13 @@ export const env = {
   mockRealPaths: parsed.data.VITE_MOCK_REAL_PATHS.split(",")
     .map((path) => path.trim())
     .filter(Boolean),
+  // Module cha swatacha server (rikama = apiBaseUrl). apiClient he vaparto.
+  moduleBaseUrls: {
+    airlines: parsed.data.VITE_API_BASE_URL_AIRLINES,
+    cargo: parsed.data.VITE_API_BASE_URL_CARGO,
+    "cab-service": parsed.data.VITE_API_BASE_URL_CAB_SERVICE,
+    masters: parsed.data.VITE_API_BASE_URL_MASTERS,
+  },
   mode: import.meta.env.MODE,
   isDev: import.meta.env.DEV,
 } as const;

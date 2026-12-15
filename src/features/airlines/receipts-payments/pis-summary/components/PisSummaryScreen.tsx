@@ -1,5 +1,6 @@
 import { ReportDownloadButtons } from "@/shared/components/common";
 import { PageContainer } from "@/shared/components/layout";
+import { AIRLINES_API_MODULE } from "@/features/airlines/shared";
 import { pisSummaryDownloads } from "../api/pisSummaryApi";
 import { pageMeta } from "../constants/pisSummaryConstants";
 import { usePisSummary } from "../hooks/usePisSummary";
@@ -21,7 +22,7 @@ export function PisSummaryScreen() {
       />
       <PisSummaryTable table={report.table} />
       <div className="action-bar">
-        <ReportDownloadButtons
+        <ReportDownloadButtons module={AIRLINES_API_MODULE}
           endpoints={pisSummaryDownloads}
           filters={report.table.filters}
           sort={report.table.sort}

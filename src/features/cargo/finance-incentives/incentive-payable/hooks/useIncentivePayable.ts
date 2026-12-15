@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ENDPOINTS } from "@/shared/api";
 import { useEntryForm, useLookup, useSearchLookup } from "@/shared/hooks";
 import { cleanParams } from "@/shared/utils";
+import { CARGO_API_MODULE } from "@/features/cargo/shared";
 import { incentivePayableApi } from "../api/incentivePayableApi";
 import { toIncentivePayableRequest } from "../api/incentivePayableMappers";
 import { defaultValues } from "../constants/incentivePayableConstants";
@@ -13,6 +14,7 @@ export function useIncentivePayable() {
   const airlines = useLookup("airlines", ENDPOINTS.airlines);
   const [rows, setRows] = useState<IncentivePayableLine[]>([]);
   const entry = useEntryForm<IncentivePayableFormValues, IncentivePayableResponse>({
+    module: CARGO_API_MODULE,
     defaultValues,
     documentLabel: "Incentive payable",
     saveRequest: (values) => incentivePayableApi.save(toIncentivePayableRequest(values)),

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ENDPOINTS } from "@/shared/api";
 import { useEntryForm, useLookup } from "@/shared/hooks";
+import { CARGO_API_MODULE } from "@/features/cargo/shared";
 import { payInSlipApi } from "../api/payInSlipApi";
 import { toPayInSlipRequest } from "../api/payInSlipMappers";
 import { defaultValues } from "../constants/payInSlipConstants";
@@ -11,6 +12,7 @@ export function usePayInSlip() {
   const banks = useLookup("banks", ENDPOINTS.banks);
   const [denominationOpen, setDenominationOpen] = useState(false);
   const entry = useEntryForm<PayInSlipFormValues, PayInSlipResponse>({
+    module: CARGO_API_MODULE,
     defaultValues,
     documentLabel: "Pay-in slip",
     // Paise cha screen: save aadhi vicharto (doc section 7)
