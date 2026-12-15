@@ -6,8 +6,10 @@ import { ROUTE_PATHS, getRoute } from "@/shared/constants";
 import { AppShell } from "./AppShell";
 import { airlinesRoutes, cabServiceRoutes, cargoRoutes, mastersRoutes } from "./routes";
 
-// Fixed pages (doc section 6). Sarva pages lazy: user ughadto tevhach code yeto.
+// Fixed pages. All pages are lazy-loaded: code loads only when the user opens a page.
 const LoginPage = lazy(() => import("@/pages/login/LoginPage"));
+// Account pages accessible without login.
+const ForgotPasswordPage = lazy(() => import("@/pages/forgot-password/ForgotPasswordPage"));
 const DashboardPage = lazy(() => import("@/pages/dashboard/DashboardPage"));
 const ProfilePage = lazy(() => import("@/pages/profile/ProfilePage"));
 const UnauthorizedPage = lazy(() => import("@/pages/unauthorized/UnauthorizedPage"));
@@ -17,7 +19,7 @@ function FullPage({ children }: { children: ReactNode }) {
   return <Suspense fallback={<LoadingSpinner fullScreen />}>{children}</Suspense>;
 }
 
-// Login kelela user /login ughadto tevha: jithe jaycha hota tithe, nahitar /dashboard (doc section 6)
+// When a logged-in user opens /login: redirect to the intended page, or to /dashboard if no target exists.
 function LoginRoute() {
   const { isAuthenticated } = useAuth();
   const location = useLocation();
@@ -33,10 +35,25 @@ function LoginRoute() {
   );
 }
 
+// Forgot Password: Redirect logged-in users to Home (these pages are only for users who are not logged in).
+function PublicOnlyRoute({ children }: { children: ReactNode }) {
+  const { isAuthenticated } = useAuth();
+  if (isAuthenticated) return <Navigate to={ROUTE_PATHS.dashboard} replace />;
+  return <FullPage>{children}</FullPage>;
+}
+
 export const router = createBrowserRouter([
   { path: ROUTE_PATHS.login, element: <LoginRoute /> },
   {
-    // Guard 1: login nasel tar /login
+    path: ROUTE_PATHS.forgotPassword,
+    element: (
+      <PublicOnlyRoute>
+        <ForgotPasswordPage />
+      </PublicOnlyRoute>
+    ),
+  },
+  {
+    // Guard 1: Redirect to /login if the user is not logged in.
     element: <ProtectedRoute />,
     children: [
       {
@@ -48,7 +65,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        // Header, sidebar, footer asalele sarva pages
+        // All pages with a header, sidebar, and footer.
         element: <AppShell />,
         children: [
           { index: true, element: <Navigate to={ROUTE_PATHS.dashboard} replace /> },
@@ -61,7 +78,7 @@ export const router = createBrowserRouter([
             ),
           },
           { path: ROUTE_PATHS.profile, element: <ProfilePage /> },
-          // Guard 2 (PermissionGuard) pratyek module route madhe aahe
+          // Guard 2 (PermissionGuard) is included in every module route.
           ...airlinesRoutes,
           ...cargoRoutes,
           ...cabServiceRoutes,

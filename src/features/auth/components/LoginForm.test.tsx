@@ -24,12 +24,12 @@ function renderLogin() {
   return store;
 }
 
-// Form test: Required fields and disabled Submit button while submitting.
+// Form test: Required fields and disabled Submit button while submitting. Login rules are covered.
 describe("LoginForm", () => {
   it("required fields show their messages", async () => {
     renderLogin();
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    expect(await screen.findByText("Enter your user name")).toBeTruthy();
+    expect(await screen.findByText("Enter your user name, email or mobile number")).toBeTruthy();
     expect(screen.getByText("Enter your password")).toBeTruthy();
   });
 

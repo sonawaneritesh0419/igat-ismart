@@ -50,7 +50,7 @@ describe("apiClient", () => {
     const login = await apiClient.post(ENDPOINTS.authLogin, { userName: "admin", password: "demo123" });
     const error = toApiError(
       await apiClient
-        .post(ENDPOINTS.authChangePassword, { currentPassword: "bad" }, { headers: { Authorization: `Bearer ${login.data.accessToken}` } })
+        .post(ENDPOINTS.authChangePassword, { currentPassword: "bad", newPassword: "Strong@123", confirmPassword: "Strong@123" }, { headers: { Authorization: `Bearer ${login.data.accessToken}` } })
         .catch((e) => e),
     );
     expect(error.status).toBe(422);

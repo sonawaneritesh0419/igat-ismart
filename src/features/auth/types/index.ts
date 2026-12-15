@@ -4,4 +4,9 @@ export type {
   AuthState,
   LoginFormValues,
   ChangePasswordValues,
+  OtpChannel,
+  OtpChallenge,
+  ForgotPasswordFormValues,
+  ResetPasswordFormValues,
+  ProfileFormValues,
 } from "./auth.types";

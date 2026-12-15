@@ -11,4 +11,4 @@ export type {
   ApiResult,
 } from "./api.types";
 export type { SortDirection, ListParams, PagedResponse } from "./pagination.types";
-export type { AuthUser, FinancialYear, LoginRequest, LoginResponse } from "./user.types";
+export type { AuthUser, FinancialYear, Gender, LoginRequest, LoginResponse, UserProfile } from "./user.types";

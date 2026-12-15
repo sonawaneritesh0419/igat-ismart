@@ -1,10 +1,13 @@
 import { useForm } from "react-hook-form";
 import { useChangePassword } from "@/features/auth";
+import { applyFieldErrors } from "@/shared/utils";
 import { defaultValues } from "../constants/changePasswordConstants";
 import type { ChangePasswordFormValues } from "../types/changePassword.types";
 
-// Password badalto aani sagle sessions band karto (auth feature cha hook, doc section 18).
-// VALIDATION: Phase 8 pasun band (New = Confirm password, strength niyam nantar).
+// Changes the password and signs out all sessions (auth feature hook).
+// VALIDATION: Client-side validation has been disabled since The server checks the rules
+// (current password, password requirements, New = Confirm, and preventing reuse of the old password)
+// and returns field errors.
 export function useChangePasswordScreen() {
   const form = useForm<ChangePasswordFormValues>({ defaultValues });
   const changePassword = useChangePassword();
@@ -12,6 +15,10 @@ export function useChangePasswordScreen() {
     form,
     saving: changePassword.loading,
     error: changePassword.error,
-    submit: (values: ChangePasswordFormValues) => void changePassword.submit(values),
+    submit: async (values: ChangePasswordFormValues) => {
+      form.clearErrors();
+      const error = await changePassword.submit(values);
+      if (error) applyFieldErrors(form.setError, error.fieldErrors);
+    },
   };
 }
