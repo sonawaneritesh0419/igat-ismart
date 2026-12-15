@@ -26,3 +26,17 @@ export type LoginResponse = {
   expiresIn: number; // seconds
   user: AuthUser;
 };
+
+// ---- My profile ----
+export type Gender = "male" | "female" | "other";
+
+export type UserProfile = {
+  employeeId: string; // Read-only (provided by the backend).
+  fullName: string;
+  gender: Gender | "";
+  dateOfBirth: string; // YYYY-MM-DD or ""
+  email: string;
+  mobile: string;
+  department: string; // department code
+  designation: string;
+};
