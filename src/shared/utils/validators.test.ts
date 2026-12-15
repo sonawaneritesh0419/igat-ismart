@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { dateRangeRule, numberRangeRule, sameValueRule, v } from "@/shared/utils";
+import { dateRangeRule, isStrongPassword, maskEmail, maskMobile, numberRangeRule, PASSWORD_RULES, sameValueRule, v } from "@/shared/utils";
 
 // Validators from (Login, Change password, and common rules). Screen-level validation has been disabled.
 const ok = (schema: z.ZodType, value: unknown) => schema.safeParse(value).success;
@@ -43,5 +43,22 @@ describe("validators", () => {
     const result = same.safeParse({ x: "a", y: "b" });
     expect(result.success).toBe(false);
     expect(result.error!.issues[0].path).toEqual(["y"]);
+  });
+});
+
+// password requirements & OTP target mask
+
+describe("password rules (Phase 16)", () => {
+  it("needs all five requirements", () => {
+    expect(PASSWORD_RULES).toHaveLength(5);
+    expect(isStrongPassword("Igat@2026")).toBe(true);
+    for (const weak of ["Igat@20", "igat@2026", "IGAT@2026", "Igat@abcd", "Igat2026x"]) {
+      expect(isStrongPassword(weak)).toBe(false);
+    }
+  });
+
+  it("masks email and mobile", () => {
+    expect(maskEmail("user@gmail.com")).toBe("u***@gmail.com");
+    expect(maskMobile("9912347578")).toBe("99****7578");
   });
 });

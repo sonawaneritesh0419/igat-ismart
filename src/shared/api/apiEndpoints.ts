@@ -1,8 +1,6 @@
-// All API URLs are defined only in this file.
+// All API URLs are maintained only in this file.
 // Do not write URL strings directly in screens, hooks, or components.
 // Update these URLs when the backend team confirms the new URLs.
-// Update this list when the backend team confirms the new URLs.
-
 export const ENDPOINTS = {
   // Auth 
   authLogin: "/auth/login",
@@ -10,6 +8,12 @@ export const ENDPOINTS = {
   authMe: "/auth/me",
   authLogout: "/auth/logout",
   authChangePassword: "/auth/change-password",
+  // account pages (Forgot password, My profile)
+  authForgotPassword: "/auth/forgot-password",
+  authForgotVerifyOtp: "/auth/forgot-password/verify-otp",
+  authForgotResendOtp: "/auth/forgot-password/resend-otp",
+  authResetPassword: "/auth/reset-password",
+  authProfile: "/auth/profile",
 
   // Sidebar menu 
   menu: "/menu",
@@ -20,6 +24,7 @@ export const ENDPOINTS = {
   // Lookups: Used across multiple pages (cached using TanStack Query).
   financialYears: "/lookups/financial-years",
   locations: "/lookups/locations",
+  departments: "/lookups/departments",
   airlines: "/lookups/airlines",
   stockTypes: "/lookups/stock-types",
   agents: "/lookups/agents",
@@ -150,4 +155,9 @@ export const AUTH_NO_REFRESH_URLS: readonly string[] = [
   ENDPOINTS.authLogin,
   ENDPOINTS.authRefresh,
   ENDPOINTS.authLogout,
+  // Calls accessible without login (do not refresh the token if they return 401).
+  ENDPOINTS.authForgotPassword,
+  ENDPOINTS.authForgotVerifyOtp,
+  ENDPOINTS.authForgotResendOtp,
+  ENDPOINTS.authResetPassword,
 ];

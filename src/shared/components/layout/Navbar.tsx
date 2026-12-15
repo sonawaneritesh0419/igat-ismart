@@ -1,10 +1,11 @@
-import { LogOut, Menu } from "lucide-react";
-import { Button } from "@/shared/components/ui/button";
+import { Link } from "react-router";
+import { CircleUser, LogOut, Menu } from "lucide-react";
+import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { useSidebar } from "@/shared/components/ui/sidebar";
-import { appConfig } from "@/shared/constants";
+import { appConfig, ROUTE_PATHS } from "@/shared/constants";
 
 // Login session details displayed in the header.
-// shared/ does not use features/auth, so these details are passed through props.
+// The shared/ folder does not use features/auth, so these details are passed through props.
 export type NavbarSession = {
   userName: string;
   financialYear: string | null;
@@ -16,7 +17,7 @@ type NavbarProps = {
   onSignOut: () => void;
 };
 
-// Sticky header: App name, mobile Menu button,
+// Sticky header: app name, mobile Menu button,
 // financial year, location, user name, and Sign out.
 export function Navbar({ session, onSignOut }: NavbarProps) {
   const { toggleSidebar } = useSidebar();
@@ -49,7 +50,15 @@ export function Navbar({ session, onSignOut }: NavbarProps) {
             Location <strong className="text-foreground">{session.location}</strong>
           </span>
         )}
-        <span className="hidden font-medium text-foreground desktop:inline">{session.userName}</span>
+        {/*  Clicking the navigation bar opens My Profile. */}
+        <Link
+          to={ROUTE_PATHS.profile}
+          className={buttonVariants({ variant: "ghost", size: "sm" })}
+          aria-label={`My Profile (${session.userName})`}
+        >
+          <CircleUser />
+          <span className="hidden font-medium text-foreground desktop:inline">{session.userName}</span>
+        </Link>
         <Button variant="ghost" size="sm" onClick={onSignOut}>
           <LogOut />
           Sign out

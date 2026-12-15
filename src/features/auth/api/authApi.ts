@@ -1,5 +1,6 @@
 import { apiClient } from "@/shared/api";
-import type { ApiRequest, AuthUser, LoginRequest, LoginResponse } from "@/shared/types";
+import type { ApiRequest, AuthUser, LoginRequest, LoginResponse, UserProfile } from "@/shared/types";
+import type { ChangePasswordValues, ForgotPasswordFormValues, OtpChallenge } from "../types";
 import { tokenStorage } from "../utils/tokenStorage";
 import { authEndpoints } from "./authEndpoints";
 
@@ -24,11 +25,23 @@ export const authApi = {
   refresh: () => send<RefreshResponse>(authEndpoints.refresh()),
   me: () => send<AuthUser>(authEndpoints.me()),
   logout: () => send<null>(authEndpoints.logout()),
-  changePassword: (currentPassword: string, newPassword: string) =>
-    send<null>(authEndpoints.changePassword({ currentPassword, newPassword })),
+  changePassword: (values: ChangePasswordValues) => send<null>(authEndpoints.changePassword(values)),
+
+  // Forgot / Reset Password (the server response is generic).
+  forgotPassword: (values: ForgotPasswordFormValues) =>
+    send<OtpChallenge & { message?: string }>(authEndpoints.forgotPassword(values)),
+  verifyResetOtp: (challengeId: string, otp: string) =>
+    send<{ resetToken: string }>(authEndpoints.verifyResetOtp(challengeId, otp)),
+  resendResetOtp: (challengeId: string) => send<OtpChallenge>(authEndpoints.resendResetOtp(challengeId)),
+  resetPassword: (resetToken: string, newPassword: string, confirmPassword: string) =>
+    send<null>(authEndpoints.resetPassword(resetToken, newPassword, confirmPassword)),
+
+  // My profile
+  profile: () => send<UserProfile>(authEndpoints.profile()),
+  updateProfile: (values: Omit<UserProfile, "employeeId">) => send<UserProfile>(authEndpoints.updateProfile(values)),
 };
 
-// apiClient uses this to get a new access token after a 401 error and stores it in memory.
+// Used by apiClient after a 401 response: Gets a new access token and stores it in memory.
 export async function refreshAccessToken(): Promise<string> {
   const { accessToken, expiresIn } = await authApi.refresh();
   tokenStorage.set(accessToken, expiresIn);

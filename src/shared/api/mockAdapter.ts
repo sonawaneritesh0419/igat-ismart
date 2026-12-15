@@ -7,8 +7,8 @@ import {
   type InternalAxiosRequestConfig,
 } from "axios";
 import { ENDPOINTS } from "./apiEndpoints";
+import { accountRoutes, checkPassword, findLoginUser, isTokenRevoked } from "./mockAccounts";
 import {
-  MOCK_PASSWORD,
   mockAgents,
   mockAirlines,
   mockCostCentres,
@@ -28,20 +28,18 @@ import {
 } from "./mockData";
 
 // =====================================================================
-// mockAdapter: When VITE_USE_MOCK=true, Axios gets responses from this adapter. 
-// Interceptors (token, errors, 204) also work in mock mode.
-// Endpoints without mock handlers automatically send requests to the real server.
+// mockAdapter: When VITE_USE_MOCK=true, Axios gets responses from this adapter
+// (doc section 11). Interceptors (token, errors, 204) also work in mock mode.
+// If no mock exists for an endpoint, the request automatically goes to the real server.
 // =====================================================================
-
 const MOCK_DELAY_MS = 400;
 
-// ---- Test different states (mock mode only) ----
+// ---- Phase 11: Test different states (mock mode only) ----
 // In the browser console:
-//   localStorage.setItem("ismart-mock-fail", "dashboard|daily-collection")  -> Returns a 500 error for this URL
-//   localStorage.setItem("ismart-mock-empty", "lookups/banks|data-listing") -> Returns empty data ("no data")
-//   localStorage.setItem("ismart-mock-delay", "3000")                       -> Shows a 3-second loading state
-// To disable: localStorage.removeItem("ismart-mock-fail") (same for the others)
-
+//   localStorage.setItem("ismart-mock-fail", "dashboard|daily-collection")  -> Returns a 500 error for this URL.
+//   localStorage.setItem("ismart-mock-empty", "lookups/banks|data-listing") -> Returns empty data ("no data").
+//   localStorage.setItem("ismart-mock-delay", "3000")                       -> Shows loading for 3 seconds.
+// To disable: localStorage.removeItem("ismart-mock-fail") (same for the others).
 function mockSetting(key: string): string | null {
   try {
     return localStorage.getItem(key);
@@ -120,6 +118,8 @@ function makeToken(userId: string) {
 function userFromToken(token: string | null) {
   if (!token?.startsWith("mock-access.")) return null;
   const userId = token.split(".")[1];
+  // Tokens issued before a password change are invalid (all sessions are revoked).
+  if (isTokenRevoked(userId, token)) return null;
   return mockUsers.find((user) => user.id === userId) ?? null;
 }
 
@@ -194,7 +194,7 @@ function nextNumber(screen: MockScreen) {
   return `${screen.prefix}/2026-27/${String(next).padStart(6, "0")}`;
 }
 
-// Report filters (mock): date range aani column var text / code. Code (AG0001, BOM) che nav pan chalte.
+// Report filters (mock): Date range and text / code filters on columns. Both code (AG0001, BOM) and name are supported.
 const LOOKUP_NAMES = [...mockAgents, ...mockLocations, ...mockAirlines, ...mockBanks, ...mockEmployees, ...mockAccounts];
 const NOT_FILTERS = new Set(["page", "pageSize", "sortBy", "sortDir", "financialYear", "location"]);
 
@@ -348,9 +348,10 @@ const routes: MockRoute[] = [
     method: "POST",
     path: ENDPOINTS.authLogin,
     handler: ({ body }) => {
-      const userName = String(body.userName ?? "").trim().toLowerCase();
-      const user = mockUsers.find((item) => item.userName === userName);
-      if (!user || body.password !== MOCK_PASSWORD) {
+      // User name, email, or mobile number + password.
+      const identifier = String(body.userName ?? "");
+      const user = findLoginUser(identifier);
+      if (!user || !checkPassword(user.id, body.password)) {
         return { status: 401, data: { message: "Invalid user name or password." } };
       }
       writeSession(user.id);
@@ -382,23 +383,14 @@ const routes: MockRoute[] = [
       return { status: 204 };
     },
   },
-  {
-    method: "POST",
-    path: ENDPOINTS.authChangePassword,
-    handler: ({ token, body }) => {
-      if (!userFromToken(token)) return unauthorized;
-      if (body.currentPassword !== MOCK_PASSWORD) {
-        return {
-          status: 422,
-          data: {
-            message: "Please correct the highlighted fields.",
-            errors: { currentPassword: "Current password is not correct." },
-          },
-        };
-      }
-      return { status: 204 };
+  // OTP, Forgot / Reset password, Change password, My profile (mockAccounts.ts)
+  ...accountRoutes({
+    currentUser: userFromToken,
+    clearSession: (userId) => {
+      if (readSession() === userId) writeSession(null);
     },
-  },
+    unauthorized,
+  }),
 
   // ===== Menu =====
   { method: "GET", path: ENDPOINTS.menu, handler: () => ({ status: 200, data: mockMenu }) },
