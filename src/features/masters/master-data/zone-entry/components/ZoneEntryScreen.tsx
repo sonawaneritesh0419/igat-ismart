@@ -5,7 +5,7 @@ import { FORM_ID, pageMeta } from "../constants/zoneEntryConstants";
 import { useZoneEntry } from "../hooks/useZoneEntry";
 import { ZoneEntryForm } from "./ZoneEntryForm";
 
-// Zone entry. Buttons (wireframe): Submit, Cancel.
+// Zone entry screen. Buttons (as in the old system): Submit, Cancel.
 export function ZoneEntryScreen() {
   const { entry, lookups } = useZoneEntry();
 
