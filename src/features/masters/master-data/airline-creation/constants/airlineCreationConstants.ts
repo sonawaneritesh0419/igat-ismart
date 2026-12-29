@@ -7,35 +7,52 @@ export const pageMeta = pageMetaFromRoute(ROUTE_ID, "Maintain the airline creati
 
 export const FORM_ID = "airline-creation-form";
 
-// Dropdown options (Proposed: backend kadun khari list yeil)
+// Status radio buttons (as in the old system)
 export const STATUS_OPTIONS = [
-  { value: "ACTIVE", label: "Active" },
-  { value: "INACTIVE", label: "Inactive" },
+  { value: "INTERNATIONAL", label: "International" },
+  { value: "DOMESTIC", label: "Domestic" },
 ];
 
 export const defaultValues: AirlineCreationFormValues = {
   name: "",
   airlineCode: "",
   ticketPrefix: "",
+  gsaCode: "",
+  // The old system selects International by default
+  status: "INTERNATIONAL",
   passengerCheckDigit: "",
   cargoCheckDigit: "",
-  status: "",
-  gsaCode: "",
   address: "",
+  addressLine2: "",
   contactPerson: "",
   email: "",
   telephone: "",
   passengerIata: "",
   viaa: "",
   gsaCommission: "",
+  vusaComponentsRequired: false,
   cargoIata: "",
   cargoGsaCommission: "",
   otherCommission: "",
+  rm1: "",
+  rm2: "",
+  rm3: "",
+  pm1: "",
+  pm2: "",
+  pm3: "",
+  voidChargesMandatory: false,
   voidCharges: "",
+  ptaChargesMandatory: false,
   ptaCharges: "",
-  reissueCharges: "",
+  cargoVoid: "",
+  reissueCharges: false,
+  tdsSlabs: false,
   taxes: false,
   sunGlCodes: false,
+  spaLinking: false,
   psrReporting: false,
+  dueCarrier: false,
   cargoRateTypes: false,
+  sequentialAirwayReporting: false,
+  csrReportingAsPerManifest: false,
 };
