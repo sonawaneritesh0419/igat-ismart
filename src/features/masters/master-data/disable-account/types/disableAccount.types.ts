@@ -1,27 +1,37 @@
-import type { SearchLookup, SelectLookup } from "@/shared/types";
+import type { SearchLookup } from "@/shared/types";
 
-// Disable account: form aani API che types (doc section 6)
+// Disable account: form and API types
 
-// Form madhe sagla text (rakkam decimal text, date yyyy-MM-dd)
+// Form values. Text fields are filled by "Get details"; the user changes the account status / SEZ.
 export type DisableAccountFormValues = {
   debtor: string;
-  type: string;
+  pan: string;
   location: string;
   address: string;
+  addressLine2: string;
   city: string;
   pincode: string;
-  pan: string;
+  // City-wise codes from the old screen (COK, CCJ, BOM, TRV)
+  cokCode: string;
+  ccjCode: string;
+  bomCode: string;
+  trvCode: string;
   gstin: string;
+  // Old screen: "Account Status" checkbox ("Click checkbox to change the account status")
   accountDisabled: boolean;
+  sez: boolean;
 };
 
-// Backend la janari body: calculated / generated fields pathvat nahi
+// Body for the backend
 export type DisableAccountRequest = Partial<DisableAccountFormValues>;
 
 // 201 Created
 export type DisableAccountResponse = { documentNumber: string };
 
-// "Get details" cha response
-export type DisableAccountDetails = { values?: Partial<DisableAccountFormValues> };
+// "Get details" response
+export type DisableAccountDetails = { values?: Partial<DisableAccountFormValues> & Record<string, unknown> };
 
-export type DisableAccountLookups = { agents: SearchLookup; locations: SelectLookup };
+// Complete payload printed after a successful save (ready for the future API)
+export type DisableAccountPayload = { operation: "UPDATE"; data: DisableAccountRequest };
+
+export type DisableAccountLookups = { agents: SearchLookup };
