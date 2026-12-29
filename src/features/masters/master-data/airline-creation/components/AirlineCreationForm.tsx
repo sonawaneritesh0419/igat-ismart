@@ -9,7 +9,8 @@ type Props = {
   onValidSubmit: (values: AirlineCreationFormValues) => void;
 };
 
-
+// Airline creation form. Sections follow the boxes of the old system screen.
+// VALIDATION: client validation is off from Phase 8 (zod rules come in Phase 19).
 export function AirlineCreationForm({ form, disabled, onValidSubmit }: Props) {
   const { control } = form;
 
