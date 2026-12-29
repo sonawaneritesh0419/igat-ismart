@@ -1,19 +1,26 @@
 import type { SelectLookup } from "@/shared/types";
 
-// Zone entry: form aani API che types (doc section 6)
+// Zone entry: form and API types
 
-// Form madhe sagla text (rakkam decimal text, date yyyy-MM-dd)
+// One city code row. useFieldArray needs an object per row, so the code sits in "code".
+export type CityCodeRow = { code: string };
+
+// Form values (all text)
 export type ZoneEntryFormValues = {
   zone: string;
   airline: string;
   tourCode: string;
-  cityCodes: string;
+  // "Define city code in above zone": dynamic rows (1 by default, + adds, delete removes)
+  cityCodes: CityCodeRow[];
 };
 
-// Backend la janari body: calculated / generated fields pathvat nahi
-export type ZoneEntryRequest = Partial<ZoneEntryFormValues>;
+// Body for the backend: city codes go as a plain list of filled codes
+export type ZoneEntryRequest = Partial<Omit<ZoneEntryFormValues, "cityCodes">> & { cityCodes?: string[] };
 
 // 201 Created
 export type ZoneEntryResponse = { documentNumber: string };
+
+// Complete payload printed after a successful save (ready for the future API)
+export type ZoneEntryPayload = { operation: "CREATE"; data: ZoneEntryRequest };
 
 export type ZoneEntryLookups = { airlines: SelectLookup };

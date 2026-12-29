@@ -1,3 +1,3 @@
-// Zone entry: folder cha ekach public darvaja (doc section 4)
+// Zone entry: the single public entry point of this folder
 export { ZoneEntryScreen } from "./components/ZoneEntryScreen";
-export { toZoneEntryRequest } from "./api/zoneEntryMappers";
+export { prepareZoneEntryPayload, toZoneEntryRequest } from "./api/zoneEntryMappers";
