@@ -1,3 +1,3 @@
-// Cash receipt: folder cha ekach public darvaja (doc section 4)
+// Cash receipt: the single public entry point of this folder
 export { CashReceiptScreen } from "./components/CashReceiptScreen";
-export { toCashReceiptRequest } from "./api/cashReceiptMappers";
+export { prepareCashReceiptPayload, toCashReceiptRequest } from "./api/cashReceiptMappers";

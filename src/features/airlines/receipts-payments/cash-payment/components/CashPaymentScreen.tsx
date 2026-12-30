@@ -3,11 +3,11 @@ import { Button, EntryDialogs, PermissionGate, SavedDocument, optionLabel } from
 import { PageContainer } from "@/shared/components/layout";
 import { PERMISSIONS } from "@/shared/constants";
 import { formatAmount, formatDisplayDate } from "@/shared/utils";
-import { FORM_ID, TYPE_OPTIONS, pageMeta } from "../constants/cashPaymentConstants";
+import { CASH_ACCOUNT, FORM_ID, IMPREST_CONTROL_ACCOUNT, TYPE_OPTIONS, pageMeta } from "../constants/cashPaymentConstants";
 import { useCashPayment } from "../hooks/useCashPayment";
 import { CashPaymentForm } from "./CashPaymentForm";
 
-// Cash payment. Buttons (wireframe): Submit, Cancel, Print.
+// Cash payment screen. Buttons (as in the old system): Submit, Cancel, Print.
 export function CashPaymentScreen() {
   const { entry, lookups } = useCashPayment();
 
@@ -43,13 +43,11 @@ export function CashPaymentScreen() {
               ["Type", optionLabel(TYPE_OPTIONS, saved.values.type)],
               ["Particulars", saved.values.particulars],
               ["Remarks", saved.values.remarks],
-              ["Debit account", optionLabel(lookups.accounts.options, saved.values.debitAccount)],
+              ["Debit account", optionLabel([IMPREST_CONTROL_ACCOUNT, ...lookups.accounts.options], saved.values.debitAccount)],
               ["Employee", optionLabel(lookups.employees.options, saved.values.employee)],
-              ["Credit account", optionLabel(lookups.accounts.options, saved.values.creditAccount)],
+              ["Credit account", optionLabel([CASH_ACCOUNT, ...lookups.accounts.options], saved.values.creditAccount)],
             ]}
-            amounts={[
-              { label: "Amount", value: saved.values.amount, emphasis: true },
-            ]}
+            amounts={[{ label: "Amount", value: saved.values.amount, emphasis: true }]}
           />
         )}
       />

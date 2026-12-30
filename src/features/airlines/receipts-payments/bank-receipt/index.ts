@@ -1,3 +1,3 @@
-// Bank receipt: folder cha ekach public darvaja (doc section 4)
+// Bank receipt: the single public entry point of this folder
 export { BankReceiptScreen } from "./components/BankReceiptScreen";
-export { toBankReceiptRequest } from "./api/bankReceiptMappers";
+export { prepareBankReceiptPayload, toBankReceiptRequest } from "./api/bankReceiptMappers";

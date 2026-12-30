@@ -3,11 +3,13 @@ import { Button, EntryDialogs, PermissionGate, SavedDocument, optionLabel } from
 import { PageContainer } from "@/shared/components/layout";
 import { PERMISSIONS } from "@/shared/constants";
 import { formatAmount, formatDisplayDate } from "@/shared/utils";
-import { FORM_ID, TYPE_OPTIONS, pageMeta } from "../constants/cashReceiptConstants";
+import { CASH_ACCOUNT, FORM_ID, TYPE_OPTIONS, pageMeta } from "../constants/cashReceiptConstants";
 import { useCashReceipt } from "../hooks/useCashReceipt";
 import { CashReceiptForm } from "./CashReceiptForm";
 
-// Cash receipt. Buttons (wireframe): Submit, Cancel, Print.
+const yesNo = (value: boolean) => (value ? "Yes" : "No");
+
+// Cash receipt screen. Buttons (as in the old system): Submit, Cancel, Print.
 export function CashReceiptScreen() {
   const { entry, lookups } = useCashReceipt();
 
@@ -44,14 +46,15 @@ export function CashReceiptScreen() {
               ["Type", optionLabel(TYPE_OPTIONS, saved.values.type)],
               ["Particulars", saved.values.particulars],
               ["Remarks", saved.values.remarks],
-              ["Debit account", optionLabel(lookups.accounts.options, saved.values.debitAccount)],
+              ["Debit account", optionLabel([CASH_ACCOUNT, ...lookups.accounts.options], saved.values.debitAccount)],
               ["Employee", optionLabel(lookups.employees.options, saved.values.employee)],
               ["Credit account", optionLabel(lookups.accounts.options, saved.values.creditAccount)],
-              ["Payer", optionLabel(lookups.agents.options, saved.values.payer)],
+              ["PAN no.", saved.values.panNumber],
+              ["Form 60 received", yesNo(saved.values.form60Received)],
+              ["Knock off", yesNo(saved.values.knockOff)],
+              ["Inter branch knock off", yesNo(saved.values.interBranchKnockOff)],
             ]}
-            amounts={[
-              { label: "Amount", value: saved.values.amount, emphasis: true },
-            ]}
+            amounts={[{ label: "Amount", value: saved.values.amount, emphasis: true }]}
           />
         )}
       />

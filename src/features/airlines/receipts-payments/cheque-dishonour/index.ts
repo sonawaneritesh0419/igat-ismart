@@ -1,3 +1,3 @@
-// Cheque dishonour: folder cha ekach public darvaja (doc section 4)
+// Cheque dishonour: the single public entry point of this folder
 export { ChequeDishonourScreen } from "./components/ChequeDishonourScreen";
-export { toChequeDishonourRequest } from "./api/chequeDishonourMappers";
+export { prepareChequeDishonourPayload, toChequeDishonourRequest } from "./api/chequeDishonourMappers";

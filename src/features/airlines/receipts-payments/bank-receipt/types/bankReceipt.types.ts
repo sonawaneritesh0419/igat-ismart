@@ -1,28 +1,42 @@
 import type { SearchLookup, SelectLookup } from "@/shared/types";
 
-// Bank receipt: form aani API che types (doc section 6)
+// Bank receipt: form and API types (fields follow the old system screen)
 
-// Form madhe sagla text (rakkam decimal text, date yyyy-MM-dd)
+// Form values: text everywhere (amount as decimal text, date as yyyy-MM-dd), checkboxes as true / false
 export type BankReceiptFormValues = {
   voucherDate: string;
   airline: string;
-  paymentType: string;
+  // Sale / Payment from credit card co. / Wire transfer
+  receiptType: string;
   batchNumber: string;
   particulars: string;
   remarks: string;
-  chequeOrUtrNumber: string;
-  date: string;
-  bank: string;
+  // Instrument: type (Cheque ...) and its number
+  instrumentType: string;
+  instrumentNumber: string;
+  chequeMicr: string;
+  chequeDate: string;
+  drawnOn: string;
+  clearingType: string;
   debitAccount: string;
   creditAccount: string;
   amount: string;
+  adjustAmount: string;
   bankCharges: string;
+  description: string;
+  address: boolean;
+  knockOff: boolean;
+  interBranchKnockOff: boolean;
+  chargeSlipKnockOff: boolean;
 };
 
-// Backend la janari body: calculated / generated fields pathvat nahi
+// Body for the backend (generated numbers and on-screen totals are not sent)
 export type BankReceiptRequest = Partial<BankReceiptFormValues>;
 
 // 201 Created
 export type BankReceiptResponse = { documentNumber: string };
+
+// Complete payload printed after a successful save (ready for the future API)
+export type BankReceiptPayload = { operation: "CREATE"; data: BankReceiptRequest };
 
 export type BankReceiptLookups = { airlines: SelectLookup; banks: SelectLookup; accounts: SearchLookup };

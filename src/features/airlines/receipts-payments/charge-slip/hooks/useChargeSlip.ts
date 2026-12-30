@@ -2,11 +2,12 @@ import { ENDPOINTS } from "@/shared/api";
 import { useEntryForm, useLookup, useSearchLookup } from "@/shared/hooks";
 import { AIRLINES_API_MODULE } from "@/features/airlines/shared";
 import { chargeSlipApi } from "../api/chargeSlipApi";
-import { toChargeSlipRequest } from "../api/chargeSlipMappers";
+import { prepareChargeSlipPayload, toChargeSlipRequest } from "../api/chargeSlipMappers";
 import { defaultValues } from "../constants/chargeSlipConstants";
 import type { ChargeSlipFormValues, ChargeSlipResponse } from "../types/chargeSlip.types";
+import { logChargeSlipEvent, logChargeSlipPayload } from "../utils/chargeSlipEvents";
 
-// Page hook (doc section 9): form, lookups aani save ekatra. Screen madhe Axios / URL nahi.
+// Page hook: form, lookups and save in one place. The screen has no Axios call or URL.
 export function useChargeSlip() {
   const airlines = useLookup("airlines", ENDPOINTS.airlines);
   const employees = useLookup("employees", ENDPOINTS.employees);
@@ -15,9 +16,21 @@ export function useChargeSlip() {
     module: AIRLINES_API_MODULE,
     defaultValues,
     documentLabel: "Charge slip",
-    // Paise cha screen: save aadhi vicharto (doc section 7)
+    // Money screen: ask before saving
     confirmBeforeSave: true,
-    saveRequest: (values) => chargeSlipApi.save(toChargeSlipRequest(values)),
+    saveRequest: (values) => logChargeSlipEvent("Submit", chargeSlipApi.save(toChargeSlipRequest(values))),
+    // Runs only after a successful save: log the complete payload, then reset the form
+    afterSave: ({ form, response, values }) => {
+      logChargeSlipPayload(prepareChargeSlipPayload(values), response);
+      form.reset(defaultValues);
+    },
   });
-  return { entry, lookups: { airlines: { options: airlines.data ?? [], loading: airlines.isLoading }, employees: { options: employees.data ?? [], loading: employees.isLoading }, accounts } };
+  return {
+    entry,
+    lookups: {
+      airlines: { options: airlines.data ?? [], loading: airlines.isLoading },
+      employees: { options: employees.data ?? [], loading: employees.isLoading },
+      accounts,
+    },
+  };
 }

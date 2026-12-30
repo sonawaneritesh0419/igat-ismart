@@ -1,10 +1,11 @@
 import type { SearchLookup, SelectLookup } from "@/shared/types";
 
-// Cash payment: form aani API che types (doc section 6)
+// Cash payment: form and API types (fields follow the old system screen)
 
-// Form madhe sagla text (rakkam decimal text, date yyyy-MM-dd)
+// Form values: text everywhere (amount as decimal text, date as yyyy-MM-dd), checkboxes as true / false
 export type CashPaymentFormValues = {
   voucherDate: string;
+  // Imprest / Expense
   type: string;
   particulars: string;
   remarks: string;
@@ -14,10 +15,13 @@ export type CashPaymentFormValues = {
   amount: string;
 };
 
-// Backend la janari body: calculated / generated fields pathvat nahi
+// Body for the backend (generated numbers and on-screen totals are not sent)
 export type CashPaymentRequest = Partial<CashPaymentFormValues>;
 
 // 201 Created
 export type CashPaymentResponse = { documentNumber: string };
+
+// Complete payload printed after a successful save (ready for the future API)
+export type CashPaymentPayload = { operation: "CREATE"; data: CashPaymentRequest };
 
 export type CashPaymentLookups = { accounts: SearchLookup; employees: SelectLookup };

@@ -6,7 +6,7 @@ import { FORM_ID, pageMeta } from "../constants/shortAndExcessConstants";
 import { useShortAndExcess } from "../hooks/useShortAndExcess";
 import { ShortAndExcessForm } from "./ShortAndExcessForm";
 
-// Short and excess. Buttons (wireframe): Submit, Cancel.
+// Short and excess screen. Buttons (as in the old system): Submit, Cancel.
 export function ShortAndExcessScreen() {
   const { entry, lookups } = useShortAndExcess();
 

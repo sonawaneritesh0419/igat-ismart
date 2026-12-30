@@ -1,2 +1,3 @@
-// Daily collection report: folder cha ekach public darvaja (doc section 4)
+// Daily collection report: the single public entry point of this folder
 export { DailyCollectionReportScreen } from "./components/DailyCollectionReportScreen";
+export { prepareDailyCollectionReportPayload } from "./api/dailyCollectionReportMappers";

@@ -7,7 +7,7 @@ import { useDailyCollectionReport } from "../hooks/useDailyCollectionReport";
 import { DailyCollectionReportFilters } from "./DailyCollectionReportFilters";
 import { DailyCollectionReportTable } from "./DailyCollectionReportTable";
 
-// Daily collection report (report). Buttons (wireframe): Show, Print.
+// Daily collection report screen. Buttons: Show, Print.
 export function DailyCollectionReportScreen() {
   const { report, lookups } = useDailyCollectionReport();
 
