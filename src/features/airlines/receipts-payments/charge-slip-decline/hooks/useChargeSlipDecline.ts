@@ -1,27 +1,32 @@
 import { ENDPOINTS } from "@/shared/api";
-import { fillFormValues, useEntryForm, useSearchLookup } from "@/shared/hooks";
+import { useEntryForm, useSearchLookup, fillFormValues } from "@/shared/hooks";
 import { cleanParams } from "@/shared/utils";
 import { AIRLINES_API_MODULE } from "@/features/airlines/shared";
 import { chargeSlipDeclineApi } from "../api/chargeSlipDeclineApi";
-import { toChargeSlipDeclineRequest } from "../api/chargeSlipDeclineMappers";
+import { fromChargeSlipDeclineDetails, prepareChargeSlipDeclinePayload, toChargeSlipDeclineRequest } from "../api/chargeSlipDeclineMappers";
 import { defaultValues } from "../constants/chargeSlipDeclineConstants";
 import type { ChargeSlipDeclineDetails, ChargeSlipDeclineFormValues, ChargeSlipDeclineResponse } from "../types/chargeSlipDecline.types";
+import { logChargeSlipDeclineEvent, logChargeSlipDeclinePayload } from "../utils/chargeSlipDeclineEvents";
 
-// Page hook (doc section 9): form, lookups aani save ekatra. Screen madhe Axios / URL nahi.
+// Page hook: form, lookups and save in one place. The screen has no Axios call or URL.
 export function useChargeSlipDecline() {
   const agents = useSearchLookup("agents", ENDPOINTS.agents);
   const entry = useEntryForm<ChargeSlipDeclineFormValues, ChargeSlipDeclineResponse>({
     module: AIRLINES_API_MODULE,
     defaultValues,
     documentLabel: "Charge slip decline",
-    // Paise cha screen: save aadhi vicharto (doc section 7)
+    // Money screen: ask before saving
     confirmBeforeSave: true,
-    saveRequest: (values) => chargeSlipDeclineApi.save(toChargeSlipDeclineRequest(values)),
-    // Get details: chargeSlipNumber pathvun baki mahiti server kadun
-    detailsRequest: (values) => chargeSlipDeclineApi.details(cleanParams({ chargeSlipNumber: values.chargeSlipNumber })),
+    saveRequest: (values) => logChargeSlipDeclineEvent("Submit", chargeSlipDeclineApi.save(toChargeSlipDeclineRequest(values))),
+    // Get details: send the search fields, the server returns the rest
+    detailsRequest: (values) => logChargeSlipDeclineEvent("Get details", chargeSlipDeclineApi.details(cleanParams({ chargeSlipNumber: values.chargeSlipNumber, type: values.type }))),
     onDetails: (data, form) => {
-      const details = data as ChargeSlipDeclineDetails | null;
-      fillFormValues(form, details?.values);
+      fillFormValues(form, fromChargeSlipDeclineDetails(data as ChargeSlipDeclineDetails | null));
+    },
+    // Runs only after a successful save: log the complete payload, then reset the form
+    afterSave: ({ form, response, values }) => {
+      logChargeSlipDeclinePayload(prepareChargeSlipDeclinePayload(values), response);
+      form.reset(defaultValues);
     },
   });
   return { entry, lookups: { agents } };

@@ -7,7 +7,7 @@ import { FORM_ID, pageMeta } from "../constants/chargeSlipDeclineConstants";
 import { useChargeSlipDecline } from "../hooks/useChargeSlipDecline";
 import { ChargeSlipDeclineForm } from "./ChargeSlipDeclineForm";
 
-// Charge slip decline. Buttons (wireframe): Get details, Submit, Cancel.
+// Charge slip decline screen. Buttons (as in the old system): Get details, Submit, Cancel.
 export function ChargeSlipDeclineScreen() {
   const { entry, lookups } = useChargeSlipDecline();
 

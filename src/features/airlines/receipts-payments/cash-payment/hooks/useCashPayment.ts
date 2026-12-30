@@ -2,11 +2,12 @@ import { ENDPOINTS } from "@/shared/api";
 import { useEntryForm, useLookup, useSearchLookup } from "@/shared/hooks";
 import { AIRLINES_API_MODULE } from "@/features/airlines/shared";
 import { cashPaymentApi } from "../api/cashPaymentApi";
-import { toCashPaymentRequest } from "../api/cashPaymentMappers";
+import { prepareCashPaymentPayload, toCashPaymentRequest } from "../api/cashPaymentMappers";
 import { defaultValues } from "../constants/cashPaymentConstants";
 import type { CashPaymentFormValues, CashPaymentResponse } from "../types/cashPayment.types";
+import { logCashPaymentEvent, logCashPaymentPayload } from "../utils/cashPaymentEvents";
 
-// Page hook (doc section 9): form, lookups aani save ekatra. Screen madhe Axios / URL nahi.
+// Page hook: form, lookups and save in one place. The screen has no Axios call or URL.
 export function useCashPayment() {
   const accounts = useSearchLookup("accounts", ENDPOINTS.accounts);
   const employees = useLookup("employees", ENDPOINTS.employees);
@@ -14,9 +15,14 @@ export function useCashPayment() {
     module: AIRLINES_API_MODULE,
     defaultValues,
     documentLabel: "Cash payment",
-    // Paise cha screen: save aadhi vicharto (doc section 7)
+    // Money screen: ask before saving
     confirmBeforeSave: true,
-    saveRequest: (values) => cashPaymentApi.save(toCashPaymentRequest(values)),
+    saveRequest: (values) => logCashPaymentEvent("Submit", cashPaymentApi.save(toCashPaymentRequest(values))),
+    // Runs only after a successful save: log the complete payload, then reset the form
+    afterSave: ({ form, response, values }) => {
+      logCashPaymentPayload(prepareCashPaymentPayload(values), response);
+      form.reset(defaultValues);
+    },
   });
   return { entry, lookups: { accounts, employees: { options: employees.data ?? [], loading: employees.isLoading } } };
 }

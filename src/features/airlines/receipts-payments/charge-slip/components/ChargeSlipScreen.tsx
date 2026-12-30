@@ -6,7 +6,7 @@ import { FORM_ID, pageMeta } from "../constants/chargeSlipConstants";
 import { useChargeSlip } from "../hooks/useChargeSlip";
 import { ChargeSlipForm } from "./ChargeSlipForm";
 
-// Charge slip. Buttons (wireframe): Submit, Cancel.
+// Charge slip screen. Buttons (as in the old system): Submit, Cancel.
 export function ChargeSlipScreen() {
   const { entry, lookups } = useChargeSlip();
 
@@ -23,6 +23,7 @@ export function ChargeSlipScreen() {
         entry={entry}
         confirmMessage={entry.pending ? `Charge slip: ${formatAmount(entry.pending.amount, { currency: true })}. Do you want to save?` : undefined}
       />
+      <p className="text-xs text-destructive">Note: In case of EDC key in the batch no.</p>
     </PageContainer>
   );
 }

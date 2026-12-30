@@ -1,4 +1,5 @@
 import { pageMetaFromRoute } from "@/shared/components/common";
+import { todayApiDate } from "@/shared/utils";
 import type { ChargeSlipDeclineFormValues } from "../types/chargeSlipDecline.types";
 
 export const ROUTE_ID = "airlines.charge-slip-decline";
@@ -7,18 +8,25 @@ export const pageMeta = pageMetaFromRoute(ROUTE_ID, "Enter the details and submi
 
 export const FORM_ID = "charge-slip-decline-form";
 
-// Dropdown options (Proposed: backend kadun khari list yeil)
+// Type dropdown (old screen shows "Amex"; full list to be confirmed by the client)
 export const TYPE_OPTIONS = [
-  { value: "SALE", label: "Sale" },
-  { value: "REFUND", label: "Refund" },
+  { value: "AMEX", label: "Amex" },
+  { value: "VISA", label: "Visa" },
+  { value: "MASTER", label: "Master" },
+  { value: "DINERS", label: "Diners" },
 ];
 
 export const defaultValues: ChargeSlipDeclineFormValues = {
-  voucherDate: "",
+  voucherDate: todayApiDate(),
   chargeSlipNumber: "",
-  type: "",
+  type: "AMEX",
+  validUpto: "",
   debtor: "",
   cardReferenceMasked: "",
   approvalCode: "",
+  approvalTakenBy: "",
   amount: "",
 };
+
+// Fields filled by "Get details" (other keys from the server are ignored)
+export const DETAIL_KEYS = ["validUpto", "debtor", "cardReferenceMasked", "approvalCode", "approvalTakenBy", "amount"] as const;

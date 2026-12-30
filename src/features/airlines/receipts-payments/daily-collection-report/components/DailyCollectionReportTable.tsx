@@ -4,7 +4,7 @@ import type { ServerTable } from "@/shared/hooks";
 import { formatAmount } from "@/shared/utils";
 import type { DailyCollectionReportRow } from "../types/dailyCollectionReport.types";
 
-// Columns (wireframe pramane); sort server var
+// Result columns; sorting is done on the server
 const columns: ColumnDef<DailyCollectionReportRow, unknown>[] = [
   { accessorKey: "documentNumber", header: "Document number" },
   { accessorKey: "cash", header: "Cash", meta: { align: "right" }, cell: ({ getValue }) => formatAmount(getValue() as string) },

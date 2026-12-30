@@ -1,3 +1,3 @@
-// Charge slip decline: folder cha ekach public darvaja (doc section 4)
+// Charge slip decline: the single public entry point of this folder
 export { ChargeSlipDeclineScreen } from "./components/ChargeSlipDeclineScreen";
-export { toChargeSlipDeclineRequest } from "./api/chargeSlipDeclineMappers";
+export { prepareChargeSlipDeclinePayload, toChargeSlipDeclineRequest } from "./api/chargeSlipDeclineMappers";

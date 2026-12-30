@@ -10,33 +10,34 @@ type Props = {
   onValidSubmit: (values: JournalVoucherFormValues) => void;
 };
 
-// Journal voucher cha form (doc section 8, TransactionForm): fields 3 / 2 / 1 columns madhe.
-// VALIDATION: Phase 8 pasun band (nantar zod niyam lavaycha).
+// Journal voucher form. Order follows the old system screen.
+// VALIDATION: client validation is off from Phase 8 (zod rules come in Phase 19).
 export function JournalVoucherForm({ form, lookups, disabled, onValidSubmit }: Props) {
   const { control } = form;
 
   return (
     <TransactionForm form={form} formId={FORM_ID} onValidSubmit={onValidSubmit} disabled={disabled}>
-      <FormSection title="Details">
+      <FormSection title="Voucher">
         <FormField control={control} name="voucherDate" label="Voucher date" type="date" />
-        <ReadOnlyField label="Voucher number" value="Generated on save" />
+        <ReadOnlyField label="Voucher no." value="Generated on save" />
         <FormField control={control} name="particulars" label="Particulars" type="textarea" wide />
+      </FormSection>
+
+      <FormSection title="Accounts and amount">
         <FormField
-          control={control} name="debitAccount" label="Debit account"
-          type="lookup"
+          control={control} name="debitAccount" label="Debit account" type="lookup"
           options={lookups.accounts.options}
           loading={lookups.accounts.loading}
           onSearch={lookups.accounts.onSearch}
         />
         <FormField
-          control={control} name="creditAccount" label="Credit account"
-          type="lookup"
+          control={control} name="creditAccount" label="Credit account" type="lookup"
           options={lookups.accounts.options}
           loading={lookups.accounts.loading}
           onSearch={lookups.accounts.onSearch}
         />
         <FormField control={control} name="amount" label="Amount" type="amount" />
-        <FormField control={control} name="costCentre" label="Cost centre" type="select" options={lookups.costCentres.options} loading={lookups.costCentres.loading} />
+        <FormField control={control} name="costCentre" label="Cost center" type="select" options={lookups.costCentres.options} loading={lookups.costCentres.loading} />
       </FormSection>
     </TransactionForm>
   );

@@ -7,7 +7,7 @@ import { FORM_ID, pageMeta } from "../constants/chequeDishonourConstants";
 import { useChequeDishonour } from "../hooks/useChequeDishonour";
 import { ChequeDishonourForm } from "./ChequeDishonourForm";
 
-// Cheque dishonour. Buttons (wireframe): Get details, Submit, Cancel.
+// Cheque dishonour screen. Buttons (as in the old system): Get details, Submit, Cancel.
 export function ChequeDishonourScreen() {
   const { entry, lookups } = useChequeDishonour();
 

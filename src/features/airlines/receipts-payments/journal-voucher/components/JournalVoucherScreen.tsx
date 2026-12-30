@@ -6,7 +6,7 @@ import { FORM_ID, pageMeta } from "../constants/journalVoucherConstants";
 import { useJournalVoucher } from "../hooks/useJournalVoucher";
 import { JournalVoucherForm } from "./JournalVoucherForm";
 
-// Journal voucher. Buttons (wireframe): Submit, Cancel.
+// Journal voucher screen. Buttons (as in the old system): Submit, Cancel.
 export function JournalVoucherScreen() {
   const { entry, lookups } = useJournalVoucher();
 

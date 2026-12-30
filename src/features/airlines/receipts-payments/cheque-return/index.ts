@@ -1,3 +1,3 @@
-// Cheque return: folder cha ekach public darvaja (doc section 4)
+// Cheque return: the single public entry point of this folder
 export { ChequeReturnScreen } from "./components/ChequeReturnScreen";
-export { toChequeReturnRequest } from "./api/chequeReturnMappers";
+export { prepareChequeReturnPayload, toChequeReturnRequest } from "./api/chequeReturnMappers";
