@@ -6,13 +6,19 @@ import { FORM_ID, pageMeta } from "../constants/disableAccountConstants";
 import { useDisableAccount } from "../hooks/useDisableAccount";
 import { DisableAccountForm } from "./DisableAccountForm";
 
-// Disable account. Buttons (wireframe): Get details, Submit, Cancel.
+// Disable account screen. Buttons (as in the old system): Get details, Submit, Cancel.
 export function DisableAccountScreen() {
-  const { entry, lookups } = useDisableAccount();
+  const { entry, detailsLoaded, lookups } = useDisableAccount();
 
   return (
     <PageContainer pageMeta={pageMeta}>
-      <DisableAccountForm form={entry.form} lookups={lookups} disabled={entry.saving} onValidSubmit={entry.requestSave} />
+      <DisableAccountForm
+        form={entry.form}
+        lookups={lookups}
+        detailsLoaded={detailsLoaded}
+        disabled={entry.saving}
+        onValidSubmit={entry.requestSave}
+      />
       <div className="action-bar">
         <Button variant="secondary" icon={Search} label="Get details" loading={entry.loadingDetails} onClick={() => void entry.loadDetails()} />
         <PermissionGate permission={PERMISSIONS.MASTER_CREATE}>
@@ -20,9 +26,7 @@ export function DisableAccountScreen() {
         </PermissionGate>
         <Button variant="cancel" label="Cancel" disabled={entry.saving} onClick={entry.cancel} />
       </div>
-      <EntryDialogs
-        entry={entry}
-      />
+      <EntryDialogs entry={entry} />
     </PageContainer>
   );
 }

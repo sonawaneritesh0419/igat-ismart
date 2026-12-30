@@ -7,21 +7,22 @@ export const pageMeta = pageMetaFromRoute(ROUTE_ID, "Maintain the disable accoun
 
 export const FORM_ID = "disable-account-form";
 
-// Dropdown options (Proposed: backend kadun khari list yeil)
-export const TYPE_OPTIONS = [
-  { value: "AGENT", label: "Agent" },
-  { value: "CORPORATE", label: "Corporate" },
-  { value: "WALK_IN", label: "Walk-in" },
-];
-
 export const defaultValues: DisableAccountFormValues = {
   debtor: "",
-  type: "",
+  pan: "",
   location: "",
   address: "",
+  addressLine2: "",
   city: "",
   pincode: "",
-  pan: "",
+  cokCode: "",
+  ccjCode: "",
+  bomCode: "",
+  trvCode: "",
   gstin: "",
   accountDisabled: false,
+  sez: false,
 };
+
+// Keys of this form: "Get details" fills only these (other keys from the server are ignored)
+export const FORM_KEYS = Object.keys(defaultValues) as (keyof DisableAccountFormValues)[];
