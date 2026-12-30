@@ -1,3 +1,3 @@
-// Cash payment: folder cha ekach public darvaja (doc section 4)
+// Cash payment: the single public entry point of this folder
 export { CashPaymentScreen } from "./components/CashPaymentScreen";
-export { toCashPaymentRequest } from "./api/cashPaymentMappers";
+export { prepareCashPaymentPayload, toCashPaymentRequest } from "./api/cashPaymentMappers";

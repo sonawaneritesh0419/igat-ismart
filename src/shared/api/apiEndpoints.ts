@@ -2,7 +2,7 @@
 // Do not write URL strings directly in screens, hooks, or components.
 // Update these URLs when the backend team confirms the new URLs.
 export const ENDPOINTS = {
-  // Auth 
+  // Auth
   authLogin: "/auth/login",
   authRefresh: "/auth/refresh",
   authMe: "/auth/me",
@@ -15,7 +15,7 @@ export const ENDPOINTS = {
   authResetPassword: "/auth/reset-password",
   authProfile: "/auth/profile",
 
-  // Sidebar menu 
+  // Sidebar menu
   menu: "/menu",
 
   // Home: Each card / chart has a separate API call (with its own loading and error state).
@@ -73,6 +73,8 @@ export const ENDPOINTS = {
   airlinesPisSummary: "/airlines/pis-summary",
   airlinesPisSummaryPrint: "/airlines/pis-summary/print",
   airlinesChargeSlip: "/airlines/charge-slip",
+  airlinesChargeSlipStatement: "/airlines/charge-slip-statement",
+  airlinesChargeSlipStatementDetails: "/airlines/charge-slip-statement/details",
   airlinesChargeSlipDecline: "/airlines/charge-slip-decline",
   airlinesChargeSlipDeclineDetails: "/airlines/charge-slip-decline/details",
   airlinesChequeDishonour: "/airlines/cheque-dishonour",
@@ -93,7 +95,8 @@ export const ENDPOINTS = {
   airlinesAdhocDealApprovalApprove: "/airlines/adhoc-deal-approval/approve",
   airlinesAdhocDealApprovalReject: "/airlines/adhoc-deal-approval/reject",
   airlinesPaymentOfCreditNotes: "/airlines/payment-of-credit-notes",
-  airlinesPaymentOfCreditNotesDetails: "/airlines/payment-of-credit-notes/details",
+  airlinesPaymentOfCreditNotesDetails:
+    "/airlines/payment-of-credit-notes/details",
   airlinesQuery: "/airlines/query",
   airlinesDataListing: "/airlines/data-listing",
   airlinesDataListingExcel: "/airlines/data-listing/excel",
@@ -105,7 +108,8 @@ export const ENDPOINTS = {
   airlinesParametricSetup: "/airlines/parametric-setup",
   airlinesIncentivePayable: "/airlines/incentive-payable",
   airlinesIncentivePayableDetails: "/airlines/incentive-payable/details",
-  cargoFortnightIncentiveReceivableRate: "/cargo/fortnight-incentive-receivable-rate",
+  cargoFortnightIncentiveReceivableRate:
+    "/cargo/fortnight-incentive-receivable-rate",
   cargoAwbInventoryReceiptAtHo: "/cargo/awb-inventory-receipt-at-ho",
   cargoStockTransferToLocation: "/cargo/stock-transfer-to-location",
   cargoStockTransferToIataAgent: "/cargo/stock-transfer-to-iata-agent",
@@ -127,7 +131,8 @@ export const ENDPOINTS = {
   cargoDataListingExcel: "/cargo/data-listing/excel",
   cargoIncentiveReceivable: "/cargo/incentive-receivable",
   cargoIncentiveReceivableDetails: "/cargo/incentive-receivable/details",
-  cargoIncentiveReceivableCreditNotes: "/cargo/incentive-receivable/credit-notes",
+  cargoIncentiveReceivableCreditNotes:
+    "/cargo/incentive-receivable/credit-notes",
   cargoIncentivePayable: "/cargo/incentive-payable",
   cargoIncentivePayableDetails: "/cargo/incentive-payable/details",
   cargoQuery: "/cargo/query",
@@ -145,9 +150,9 @@ export const ENDPOINTS = {
   cargoAwbListView: "/cargo/awb-list-view",
   cargoAwbReport: "/cargo/awb-report",
   cargoPaymentOfAgentCreditNotes: "/cargo/payment-of-agent-credit-notes",
-  cargoPaymentOfAgentCreditNotesDetails: "/cargo/payment-of-agent-credit-notes/details",
+  cargoPaymentOfAgentCreditNotesDetails:
+    "/cargo/payment-of-agent-credit-notes/details",
   // ===== /Phase 9 =====
-
 } as const;
 
 // Do not refresh the token if these URLs return 401 (to prevent an infinite loop).

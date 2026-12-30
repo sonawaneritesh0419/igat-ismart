@@ -1,2 +1,3 @@
-// PIS summary: folder cha ekach public darvaja (doc section 4)
+// PIS summary: the single public entry point of this folder
 export { PisSummaryScreen } from "./components/PisSummaryScreen";
+export { preparePisSummaryPayload } from "./api/pisSummaryMappers";

@@ -7,7 +7,7 @@ import { usePisSummary } from "../hooks/usePisSummary";
 import { PisSummaryFilters } from "./PisSummaryFilters";
 import { PisSummaryTable } from "./PisSummaryTable";
 
-// PIS summary (report). Buttons (wireframe): Show, Print.
+// PIS summary screen. Buttons: Show, Print.
 export function PisSummaryScreen() {
   const { report, lookups } = usePisSummary();
 

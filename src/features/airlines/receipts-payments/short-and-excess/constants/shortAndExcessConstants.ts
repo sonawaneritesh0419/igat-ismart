@@ -1,4 +1,5 @@
 import { pageMetaFromRoute } from "@/shared/components/common";
+import { todayApiDate } from "@/shared/utils";
 import type { ShortAndExcessFormValues } from "../types/shortAndExcess.types";
 
 export const ROUTE_ID = "airlines.short-and-excess";
@@ -7,18 +8,22 @@ export const pageMeta = pageMetaFromRoute(ROUTE_ID, "Enter the details and submi
 
 export const FORM_ID = "short-and-excess-form";
 
-// Dropdown options (Proposed: backend kadun khari list yeil)
-export const DEBIT_OR_CREDIT_BALANCE_OPTIONS = [
-  { value: "DEBIT", label: "Debit" },
-  { value: "CREDIT", label: "Credit" },
+// Write off radio (old screen: Debit balances selected)
+export const WRITE_OFF_OPTIONS = [
+  { value: "DEBIT_BALANCES", label: "Debit balances" },
+  { value: "CREDIT_BALANCES", label: "Credit balances" },
 ];
 
+// Debit account filled by default on the old screen
+export const SHORT_AND_EXCESS_ACCOUNT = { value: "412071", label: "412071 - Short and excess" };
+
 export const defaultValues: ShortAndExcessFormValues = {
-  voucherDate: "",
-  debitOrCreditBalance: "",
+  voucherDate: todayApiDate(),
+  writeOff: "DEBIT_BALANCES",
   particulars: "",
-  debitAccount: "",
+  debitAccount: SHORT_AND_EXCESS_ACCOUNT.value,
   creditAccount: "",
+  knockOff: false,
   amount: "",
   costCentre: "",
 };

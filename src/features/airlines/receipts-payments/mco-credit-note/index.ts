@@ -1,4 +1,4 @@
-// MCO credit note: folder cha ekach public darvaja (doc section 4)
+// MCO credit note: the single public entry point of this folder
 export { McoCreditNoteScreen } from "./components/McoCreditNoteScreen";
-export { toMcoCreditNoteRequest } from "./api/mcoCreditNoteMappers";
+export { prepareMcoCreditNotePayload, toMcoCreditNoteRequest } from "./api/mcoCreditNoteMappers";
 export { calculateMcoCreditNote } from "./utils/mcoCreditNoteHelpers";

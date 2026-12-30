@@ -1,27 +1,38 @@
 import type { SearchLookup } from "@/shared/types";
 
-// MCO credit note: form aani API che types (doc section 6)
+// MCO credit note: form and API types (fields follow the old system screen)
 
-// Form madhe sagla text (rakkam decimal text, date yyyy-MM-dd)
+// Form values: text everywhere (amount as decimal text, date as yyyy-MM-dd), checkboxes as true / false
 export type McoCreditNoteFormValues = {
   date: string;
+  // MCO issued in India / outside
   mcoType: string;
   mcoNumber: string;
+  ctrlNumber: string;
   debtor: string;
-  passengerName: string;
+  title: string;
+  surname: string;
+  middleName: string;
+  firstName: string;
   ticketNumber: string;
+  ncfa: string;
   mcoFare: string;
   mcoTax: string;
   handling: string;
+  // Calculated on screen (not sent)
   netCredit: string;
-  commission: string;
-  remarks: string;
+  iataCommission: string;
+  psrRemarks: string;
+  address: boolean;
 };
 
-// Backend la janari body: calculated / generated fields pathvat nahi
+// Body for the backend (generated numbers and on-screen totals are not sent)
 export type McoCreditNoteRequest = Partial<Omit<McoCreditNoteFormValues, "netCredit">>;
 
 // 201 Created
 export type McoCreditNoteResponse = { documentNumber: string };
+
+// Complete payload printed after a successful save (ready for the future API)
+export type McoCreditNotePayload = { operation: "CREATE"; data: McoCreditNoteRequest };
 
 export type McoCreditNoteLookups = { agents: SearchLookup };
