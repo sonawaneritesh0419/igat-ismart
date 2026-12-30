@@ -1,3 +1,3 @@
-// Short and excess: folder cha ekach public darvaja (doc section 4)
+// Short and excess: the single public entry point of this folder
 export { ShortAndExcessScreen } from "./components/ShortAndExcessScreen";
-export { toShortAndExcessRequest } from "./api/shortAndExcessMappers";
+export { prepareShortAndExcessPayload, toShortAndExcessRequest } from "./api/shortAndExcessMappers";

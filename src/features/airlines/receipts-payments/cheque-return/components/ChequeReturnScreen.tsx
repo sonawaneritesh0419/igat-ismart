@@ -7,7 +7,7 @@ import { FORM_ID, pageMeta } from "../constants/chequeReturnConstants";
 import { useChequeReturn } from "../hooks/useChequeReturn";
 import { ChequeReturnForm } from "./ChequeReturnForm";
 
-// Cheque return. Buttons (wireframe): Get details, Submit, Cancel.
+// Cheque return screen. Buttons (as in the old system): Get details, Submit, Cancel.
 export function ChequeReturnScreen() {
   const { entry, lookups } = useChequeReturn();
 

@@ -1,3 +1,3 @@
-// Pay-in slip: folder cha ekach public darvaja (doc section 4)
+// Pay-in slip: the single public entry point of this folder
 export { PayInSlipScreen } from "./components/PayInSlipScreen";
-export { toPayInSlipRequest } from "./api/payInSlipMappers";
+export { preparePayInSlipPayload, toPayInSlipRequest } from "./api/payInSlipMappers";

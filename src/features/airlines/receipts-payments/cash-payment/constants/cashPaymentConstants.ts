@@ -1,4 +1,5 @@
 import { pageMetaFromRoute } from "@/shared/components/common";
+import { todayApiDate } from "@/shared/utils";
 import type { CashPaymentFormValues } from "../types/cashPayment.types";
 
 export const ROUTE_ID = "airlines.cash-payment";
@@ -7,20 +8,23 @@ export const pageMeta = pageMetaFromRoute(ROUTE_ID, "Enter the details and submi
 
 export const FORM_ID = "cash-payment-form";
 
-// Dropdown options (Proposed: backend kadun khari list yeil)
+// Type radio (old screen: Imprest selected)
 export const TYPE_OPTIONS = [
+  { value: "IMPREST", label: "Imprest" },
   { value: "EXPENSE", label: "Expense" },
-  { value: "REFUND", label: "Refund" },
-  { value: "OTHER", label: "Other" },
 ];
 
+// Accounts filled by default on the old screen
+export const IMPREST_CONTROL_ACCOUNT = { value: "0", label: "0 - Imprest Control" };
+export const CASH_ACCOUNT = { value: "152000", label: "152000 - Cash Account" };
+
 export const defaultValues: CashPaymentFormValues = {
-  voucherDate: "",
-  type: "",
+  voucherDate: todayApiDate(),
+  type: "IMPREST",
   particulars: "",
   remarks: "",
-  debitAccount: "",
+  debitAccount: IMPREST_CONTROL_ACCOUNT.value,
   employee: "",
-  creditAccount: "",
+  creditAccount: CASH_ACCOUNT.value,
   amount: "",
 };

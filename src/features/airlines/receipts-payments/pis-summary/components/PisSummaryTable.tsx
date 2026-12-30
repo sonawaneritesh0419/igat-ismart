@@ -4,7 +4,7 @@ import type { ServerTable } from "@/shared/hooks";
 import { formatAmount } from "@/shared/utils";
 import type { PisSummaryRow } from "../types/pisSummary.types";
 
-// Columns (wireframe pramane); sort server var
+// Result columns; sorting is done on the server
 const columns: ColumnDef<PisSummaryRow, unknown>[] = [
   { accessorKey: "location", header: "Location" },
   { accessorKey: "opening", header: "Opening", meta: { align: "right" }, cell: ({ getValue }) => formatAmount(getValue() as string) },

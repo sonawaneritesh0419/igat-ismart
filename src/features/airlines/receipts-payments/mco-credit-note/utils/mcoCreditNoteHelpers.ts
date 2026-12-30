@@ -1,10 +1,10 @@
 import { subtractAmounts, sumAmounts } from "@/shared/utils";
 
-// Screen var dakhavlele hisheb: paise (BigInt) madhe, mhanun 0.1 + 0.2 chi chuk nahi.
-// Backend parat mojto (doc section 10, rule 9).
-export function calculateMcoCreditNote(values: { commission?: string; handling?: string; mcoFare?: string; mcoTax?: string }) {
+// On-screen calculation in paise (BigInt), so there is no 0.1 + 0.2 error.
+// The backend calculates it again.
+export function calculateMcoCreditNote(values: { iataCommission?: string; handling?: string; mcoFare?: string; mcoTax?: string }) {
   return {
-    // mcoFare + mcoTax - handling - commission
-    netCredit: subtractAmounts(sumAmounts([values.mcoFare, values.mcoTax]), sumAmounts([values.handling, values.commission])),
+    // Net credit = MCO fare + MCO tax - handling - IATA commission
+    netCredit: subtractAmounts(sumAmounts([values.mcoFare, values.mcoTax]), sumAmounts([values.handling, values.iataCommission])),
   };
 }

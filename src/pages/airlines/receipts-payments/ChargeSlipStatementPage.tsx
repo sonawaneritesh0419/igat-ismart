@@ -1,7 +1,6 @@
-import { ScreenPlaceholder } from "@/shared/components/common";
+import { ChargeSlipStatementScreen } from "@/features/airlines/receipts-payments/charge-slip-statement";
 
-// This file contains no business logic; it only displays the screen.
-// Import the feature screen here once it is ready.
+// The page file has no logic; it only shows the screen.
 export default function ChargeSlipStatementPage() {
-  return <ScreenPlaceholder routeId="airlines.charge-slip-statement" />;
+  return <ChargeSlipStatementScreen />;
 }

@@ -1,3 +1,3 @@
-// Journal voucher: folder cha ekach public darvaja (doc section 4)
+// Journal voucher: the single public entry point of this folder
 export { JournalVoucherScreen } from "./components/JournalVoucherScreen";
-export { toJournalVoucherRequest } from "./api/journalVoucherMappers";
+export { prepareJournalVoucherPayload, toJournalVoucherRequest } from "./api/journalVoucherMappers";

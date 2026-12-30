@@ -1,19 +1,21 @@
 import { pageMetaFromRoute } from "@/shared/components/common";
+import { todayApiDate } from "@/shared/utils";
 import type { PisSummaryFilters } from "../types/pisSummary.types";
 
 export const ROUTE_ID = "airlines.pis-summary";
 
 export const pageMeta = pageMetaFromRoute(ROUTE_ID, "Choose the filters and press Show.");
 
-// Dropdown options (Proposed: backend kadun khari list yeil)
+// Select report type (old screen: Cash balance detail selected)
 export const REPORT_TYPE_OPTIONS = [
-  { value: "SUMMARY", label: "Summary" },
-  { value: "DETAIL", label: "Detail" },
+  { value: "CASH_BALANCE_DETAIL", label: "Cash balance detail" },
+  { value: "BANK_BALANCE_DETAIL", label: "Bank balance detail" },
 ];
 
 export const defaultFilters: PisSummaryFilters = {
-  dateFrom: "",
-  dateTo: "",
+  dateFrom: todayApiDate(),
+  dateTo: todayApiDate(),
   location: "",
-  reportType: "",
+  allLocations: false,
+  reportType: "CASH_BALANCE_DETAIL",
 };

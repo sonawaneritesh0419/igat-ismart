@@ -3,12 +3,12 @@ import { Button, EntryDialogs, PermissionGate, SavedDocument, optionLabel } from
 import { PageContainer } from "@/shared/components/layout";
 import { PERMISSIONS } from "@/shared/constants";
 import { formatAmount, formatDisplayDate } from "@/shared/utils";
+import { calculateMcoCreditNote } from "../utils/mcoCreditNoteHelpers";
 import { FORM_ID, MCO_TYPE_OPTIONS, pageMeta } from "../constants/mcoCreditNoteConstants";
 import { useMcoCreditNote } from "../hooks/useMcoCreditNote";
-import { calculateMcoCreditNote } from "../utils/mcoCreditNoteHelpers";
 import { McoCreditNoteForm } from "./McoCreditNoteForm";
 
-// MCO credit note. Buttons (wireframe): Submit, Cancel, Print.
+// MCO credit note screen. Buttons (as in the old system): Submit, Cancel, Print.
 export function McoCreditNoteScreen() {
   const { entry, lookups } = useMcoCreditNote();
 
@@ -41,20 +41,20 @@ export function McoCreditNoteScreen() {
             number={saved.response.documentNumber}
             rows={[
               ["Date", formatDisplayDate(saved.values.date)],
-              ["MCO type", optionLabel(MCO_TYPE_OPTIONS, saved.values.mcoType)],
-              ["MCO number", saved.values.mcoNumber],
+              ["Type of MCO", optionLabel(MCO_TYPE_OPTIONS, saved.values.mcoType)],
+              ["MCO no.", saved.values.mcoNumber],
+              ["Ctrl. no.", saved.values.ctrlNumber],
               ["Debtor", optionLabel(lookups.agents.options, saved.values.debtor)],
-              ["Passenger name", saved.values.passengerName],
-              ["Ticket number", saved.values.ticketNumber],
-              ["Remarks", saved.values.remarks],
+              ["Passenger", [saved.values.title, saved.values.firstName, saved.values.middleName, saved.values.surname].filter(Boolean).join(" ")],
+              ["Ticket no.", saved.values.ticketNumber],
+              ["NCFA", saved.values.ncfa],
+              ["MCO fare", saved.values.mcoFare],
+              ["MCO tax", saved.values.mcoTax],
+              ["Handling", saved.values.handling],
+              ["IATA commission", saved.values.iataCommission],
+              ["PSR remarks", saved.values.psrRemarks],
             ]}
-            amounts={[
-              { label: "MCO fare", value: saved.values.mcoFare },
-              { label: "MCO tax", value: saved.values.mcoTax },
-              { label: "Handling", value: saved.values.handling },
-              { label: "Net credit", value: calculateMcoCreditNote(saved.values).netCredit, emphasis: true },
-              { label: "Commission", value: saved.values.commission },
-            ]}
+            amounts={[{ label: "Net credit", value: calculateMcoCreditNote(saved.values).netCredit, emphasis: true }]}
           />
         )}
       />
