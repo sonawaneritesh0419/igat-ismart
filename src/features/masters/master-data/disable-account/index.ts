@@ -1,3 +1,3 @@
-// Disable account: folder cha ekach public darvaja (doc section 4)
+// Disable account: the single public entry point of this folder
 export { DisableAccountScreen } from "./components/DisableAccountScreen";
-export { toDisableAccountRequest } from "./api/disableAccountMappers";
+export { prepareDisableAccountPayload, toDisableAccountRequest } from "./api/disableAccountMappers";
