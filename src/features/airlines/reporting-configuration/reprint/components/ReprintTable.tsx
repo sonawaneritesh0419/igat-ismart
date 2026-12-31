@@ -4,7 +4,7 @@ import type { ServerTable } from "@/shared/hooks";
 import { formatAmount, formatDisplayDate } from "@/shared/utils";
 import type { ReprintRow } from "../types/reprint.types";
 
-// Columns (Proposed: wireframe madhe nahit)
+// Result columns; tag one row to print it
 const columns: ColumnDef<ReprintRow, unknown>[] = [
   { accessorKey: "documentNumber", header: "Document number" },
   { accessorKey: "date", header: "Date", cell: ({ getValue }) => formatDisplayDate(getValue() as string) },

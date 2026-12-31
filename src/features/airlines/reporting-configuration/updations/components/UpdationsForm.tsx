@@ -1,6 +1,6 @@
-import type { UseFormReturn } from "react-hook-form";
+import { useWatch, type UseFormReturn } from "react-hook-form";
 import { FormField, FormSection, MasterForm } from "@/shared/components/common";
-import { FORM_ID, DOCUMENT_TYPE_OPTIONS, MODULE_NAME_OPTIONS } from "../constants/updationsConstants";
+import { DESCRIPTION_OPTIONS, FORM_ID, MODULE_NAME_OPTIONS } from "../constants/updationsConstants";
 import type { UpdationsFormValues } from "../types/updations.types";
 
 type Props = {
@@ -9,18 +9,18 @@ type Props = {
   onValidSubmit: (values: UpdationsFormValues) => void;
 };
 
-// Updations cha form (doc section 8, MasterForm): fields 3 / 2 / 1 columns madhe.
-// VALIDATION: Phase 8 pasun band (nantar zod niyam lavaycha).
+// Updations form. Order follows the old system screen: module name, then the description list.
+// VALIDATION: client validation is off from Phase 8 (zod rules come in Phase 19).
 export function UpdationsForm({ form, disabled, onValidSubmit }: Props) {
   const { control } = form;
+  // The description list depends on the module
+  const moduleName = useWatch({ control, name: "moduleName" });
 
   return (
     <MasterForm form={form} formId={FORM_ID} onValidSubmit={onValidSubmit} disabled={disabled}>
-      <FormSection title="Details">
+      <FormSection title="Updations">
         <FormField control={control} name="moduleName" label="Module name" type="select" options={MODULE_NAME_OPTIONS} />
-        <FormField control={control} name="description" label="Description" type="textarea" wide />
-        <FormField control={control} name="documentType" label="Document type" type="select" options={DOCUMENT_TYPE_OPTIONS} />
-        <FormField control={control} name="documentNumber" label="Document number" />
+        <FormField control={control} name="description" label="Description" type="radio" options={DESCRIPTION_OPTIONS[moduleName] ?? []} wide />
       </FormSection>
     </MasterForm>
   );

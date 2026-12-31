@@ -1,2 +1,3 @@
-// Data listing: folder cha ekach public darvaja (doc section 4)
+// Data listing: the single public entry point of this folder
 export { DataListingScreen } from "./components/DataListingScreen";
+export { prepareDataListingPayload } from "./api/dataListingMappers";

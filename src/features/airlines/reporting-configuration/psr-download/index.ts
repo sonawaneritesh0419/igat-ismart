@@ -1,3 +1,3 @@
-// PSR download: folder cha ekach public darvaja (doc section 4)
+// PSR download: the single public entry point of this folder
 export { PsrDownloadScreen } from "./components/PsrDownloadScreen";
-export { toPsrDownloadRequest } from "./api/psrDownloadMappers";
+export { preparePsrDownloadPayload, toPsrDownloadRequest } from "./api/psrDownloadMappers";

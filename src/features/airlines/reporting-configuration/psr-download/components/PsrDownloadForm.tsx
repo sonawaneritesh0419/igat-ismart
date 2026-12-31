@@ -1,6 +1,7 @@
-import type { UseFormReturn } from "react-hook-form";
+import { type UseFormReturn } from "react-hook-form";
 import { FormField, FormSection, MasterForm } from "@/shared/components/common";
-import { FORM_ID, FORTNIGHT_OPTIONS, MONTH_OPTIONS, SALE_OR_REFUND_OPTIONS } from "../constants/psrDownloadConstants";
+import { FORTNIGHT_OPTIONS, MONTH_OPTIONS, SALE_OR_REFUND_OPTIONS } from "@/features/airlines/shared/constants/periodOptions";
+import { FORM_ID } from "../constants/psrDownloadConstants";
 import type { PsrDownloadFormValues, PsrDownloadLookups } from "../types/psrDownload.types";
 
 type Props = {
@@ -10,18 +11,18 @@ type Props = {
   onValidSubmit: (values: PsrDownloadFormValues) => void;
 };
 
-// PSR download cha form (doc section 8, MasterForm): fields 3 / 2 / 1 columns madhe.
-// VALIDATION: Phase 8 pasun band (nantar zod niyam lavaycha).
+// PSR download form. Order follows the old system screen.
+// VALIDATION: client validation is off from Phase 8 (zod rules come in Phase 19).
 export function PsrDownloadForm({ form, lookups, disabled, onValidSubmit }: Props) {
   const { control } = form;
 
   return (
     <MasterForm form={form} formId={FORM_ID} onValidSubmit={onValidSubmit} disabled={disabled}>
-      <FormSection title="Details">
+      <FormSection title="PSR download">
         <FormField control={control} name="airline" label="Airline" type="select" options={lookups.airlines.options} loading={lookups.airlines.loading} />
         <FormField control={control} name="fortnight" label="Fortnight" type="select" options={FORTNIGHT_OPTIONS} />
         <FormField control={control} name="month" label="Month" type="select" options={MONTH_OPTIONS} />
-        <FormField control={control} name="saleOrRefund" label="Sale or refund" type="select" options={SALE_OR_REFUND_OPTIONS} />
+        <FormField control={control} name="saleOrRefund" label="Get details" type="radio" options={SALE_OR_REFUND_OPTIONS} />
       </FormSection>
     </MasterForm>
   );
