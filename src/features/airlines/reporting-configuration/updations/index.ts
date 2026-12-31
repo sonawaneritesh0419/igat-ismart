@@ -1,3 +1,3 @@
-// Updations: folder cha ekach public darvaja (doc section 4)
+// Updations: the single public entry point of this folder
 export { UpdationsScreen } from "./components/UpdationsScreen";
-export { toUpdationsRequest } from "./api/updationsMappers";
+export { prepareUpdationsPayload, toUpdationsRequest } from "./api/updationsMappers";

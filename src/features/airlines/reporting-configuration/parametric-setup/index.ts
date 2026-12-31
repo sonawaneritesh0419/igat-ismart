@@ -1,3 +1,3 @@
-// Parametric setup: folder cha ekach public darvaja (doc section 4)
+// Parametric setup: the single public entry point of this folder
 export { ParametricSetupScreen } from "./components/ParametricSetupScreen";
-export { toParametricSetupRequest } from "./api/parametricSetupMappers";
+export { prepareParametricSetupPayload, toParametricSetupRequest } from "./api/parametricSetupMappers";

@@ -8,7 +8,7 @@ import { useReprint } from "../hooks/useReprint";
 import { ReprintFilters } from "./ReprintFilters";
 import { ReprintTable } from "./ReprintTable";
 
-// Reprint (report). Buttons (wireframe): Show, Print.
+// Reprint screen. Buttons: Show, Print (prints the tagged document).
 export function ReprintScreen() {
   const { report, selected, setSelected, previewOpen, setPreviewOpen } = useReprint();
   const document = selected[0];

@@ -5,7 +5,7 @@ import { FORM_ID, pageMeta } from "../constants/updationsConstants";
 import { useUpdations } from "../hooks/useUpdations";
 import { UpdationsForm } from "./UpdationsForm";
 
-// Updations. Buttons (wireframe): Submit.
+// Updations screen. Buttons: Submit, Cancel.
 export function UpdationsScreen() {
   const { entry } = useUpdations();
 
@@ -16,10 +16,9 @@ export function UpdationsScreen() {
         <PermissionGate permission={PERMISSIONS.CONFIG_UPDATE}>
           <Button variant="submit" label="Submit" type="submit" form={FORM_ID} loading={entry.saving} />
         </PermissionGate>
+        <Button variant="cancel" label="Cancel" disabled={entry.saving} onClick={entry.cancel} />
       </div>
-      <EntryDialogs
-        entry={entry}
-      />
+      <EntryDialogs entry={entry} />
     </PageContainer>
   );
 }
