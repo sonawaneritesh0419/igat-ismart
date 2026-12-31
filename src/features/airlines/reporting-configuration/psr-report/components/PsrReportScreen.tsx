@@ -1,5 +1,5 @@
-import { ReportDownloadButtons } from "@/shared/components/common";
 import { PageContainer } from "@/shared/components/layout";
+import { ReportDownloadButtons } from "@/shared/components/common";
 import { AIRLINES_API_MODULE } from "@/features/airlines/shared";
 import { psrReportDownloads } from "../api/psrReportApi";
 import { pageMeta } from "../constants/psrReportConstants";
@@ -7,7 +7,7 @@ import { usePsrReport } from "../hooks/usePsrReport";
 import { PsrReportFilters } from "./PsrReportFilters";
 import { PsrReportTable } from "./PsrReportTable";
 
-// PSR report (report). Buttons (wireframe): Show, Print.
+// PSR report screen. Buttons: Show, Print.
 export function PsrReportScreen() {
   const { report, lookups } = usePsrReport();
 
@@ -22,7 +22,8 @@ export function PsrReportScreen() {
       />
       <PsrReportTable table={report.table} />
       <div className="action-bar">
-        <ReportDownloadButtons module={AIRLINES_API_MODULE}
+        <ReportDownloadButtons
+          module={AIRLINES_API_MODULE}
           endpoints={psrReportDownloads}
           filters={report.table.filters}
           sort={report.table.sort}

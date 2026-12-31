@@ -1,2 +1,3 @@
-// PSR report: folder cha ekach public darvaja (doc section 4)
+// PSR report: the single public entry point of this folder
 export { PsrReportScreen } from "./components/PsrReportScreen";
+export { preparePsrReportPayload } from "./api/psrReportMappers";

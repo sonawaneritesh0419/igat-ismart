@@ -1,15 +1,16 @@
-// Updations: form aani API che types (doc section 6)
+// Updations: form and API types (fields follow the old system screen)
 
-// Form madhe sagla text (rakkam decimal text, date yyyy-MM-dd)
+// Form values: the module, then the description (what to update) from its list
 export type UpdationsFormValues = {
   moduleName: string;
   description: string;
-  documentType: string;
-  documentNumber: string;
 };
 
-// Backend la janari body: calculated / generated fields pathvat nahi
+// Body for the backend
 export type UpdationsRequest = Partial<UpdationsFormValues>;
 
 // 201 Created
 export type UpdationsResponse = { documentNumber: string };
+
+// Complete payload printed after a successful save (ready for the future API)
+export type UpdationsPayload = { operation: "CREATE"; data: UpdationsRequest };

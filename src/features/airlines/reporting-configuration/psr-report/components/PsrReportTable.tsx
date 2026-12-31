@@ -4,9 +4,9 @@ import type { ServerTable } from "@/shared/hooks";
 import { formatAmount } from "@/shared/utils";
 import type { PsrReportRow } from "../types/psrReport.types";
 
-// Columns (Proposed: wireframe madhe nahit)
+// Result columns; sorting is done on the server
 const columns: ColumnDef<PsrReportRow, unknown>[] = [
-  { accessorKey: "ticketNumber", header: "Ticket number" },
+  { accessorKey: "ticketNumber", header: "Ticket no." },
   { accessorKey: "agent", header: "Agent" },
   { accessorKey: "airline", header: "Airline" },
   { accessorKey: "fare", header: "Fare", meta: { align: "right" }, cell: ({ getValue }) => formatAmount(getValue() as string) },
@@ -16,12 +16,5 @@ const columns: ColumnDef<PsrReportRow, unknown>[] = [
 ];
 
 export function PsrReportTable({ table }: { table: ServerTable<PsrReportRow> }) {
-  return (
-    <DataTable
-      columns={columns}
-      serverTable={table}
-      caption="PSR report"
-      getRowId={(row) => row.id}
-    />
-  );
+  return <DataTable columns={columns} serverTable={table} caption="PSR report" getRowId={(row) => row.id} />;
 }

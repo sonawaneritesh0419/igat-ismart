@@ -4,7 +4,7 @@ import type { ServerTable } from "@/shared/hooks";
 import { formatAmount, formatDisplayDate } from "@/shared/utils";
 import type { DataListingRow } from "../types/dataListing.types";
 
-// Columns (wireframe pramane); sort server var
+// Result columns; sorting is done on the server
 const columns: ColumnDef<DataListingRow, unknown>[] = [
   { accessorKey: "document", header: "Document" },
   { accessorKey: "date", header: "Date", cell: ({ getValue }) => formatDisplayDate(getValue() as string) },
@@ -13,12 +13,5 @@ const columns: ColumnDef<DataListingRow, unknown>[] = [
 ];
 
 export function DataListingTable({ table }: { table: ServerTable<DataListingRow> }) {
-  return (
-    <DataTable
-      columns={columns}
-      serverTable={table}
-      caption="Data listing"
-      getRowId={(row) => row.id}
-    />
-  );
+  return <DataTable columns={columns} serverTable={table} caption="Data listing" getRowId={(row) => row.id} />;
 }
