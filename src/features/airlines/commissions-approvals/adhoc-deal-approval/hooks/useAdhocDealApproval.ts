@@ -1,38 +1,27 @@
-import { useState } from "react";
-import { toast } from "sonner";
 import { ENDPOINTS } from "@/shared/api";
-import { useLookup, useReportScreen, useSearchLookup } from "@/shared/hooks";
-import { AIRLINES_API_MODULE, useAirlinesApi } from "@/features/airlines/shared";
+import { useEntryForm, useLookup, useSearchLookup } from "@/shared/hooks";
+import { AIRLINES_API_MODULE } from "@/features/airlines/shared";
 import { adhocDealApprovalApi } from "../api/adhocDealApprovalApi";
-import { defaultFilters } from "../constants/adhocDealApprovalConstants";
-import type { AdhocDealApprovalFilters, AdhocDealApprovalRow } from "../types/adhocDealApproval.types";
+import { prepareAdhocDealApprovalPayload, toAdhocDealApprovalRequest } from "../api/adhocDealApprovalMappers";
+import { defaultValues } from "../constants/adhocDealApprovalConstants";
+import type { AdhocDealApprovalFormValues, AdhocDealApprovalResponse } from "../types/adhocDealApproval.types";
+import { logAdhocDealApprovalEvent, logAdhocDealApprovalPayload } from "../utils/adhocDealApprovalEvents";
 
-// Pending deals (page ughadtach load), nivadlelya deals var approve / reject
+// Page hook: form, lookups and save in one place. The screen has no Axios call or URL.
 export function useAdhocDealApproval() {
   const airlines = useLookup("airlines", ENDPOINTS.airlines);
   const agents = useSearchLookup("agents", ENDPOINTS.agents);
-  const api = useAirlinesApi();
-  const report = useReportScreen<AdhocDealApprovalFilters, AdhocDealApprovalRow>({ module: AIRLINES_API_MODULE, defaultFilters, request: adhocDealApprovalApi.list, autoLoad: true });
-  const [selected, setSelected] = useState<AdhocDealApprovalRow[]>([]);
+  const entry = useEntryForm<AdhocDealApprovalFormValues, AdhocDealApprovalResponse>({
+    module: AIRLINES_API_MODULE,
+    defaultValues,
+    documentLabel: "Adhoc deal approval",
+    saveRequest: (values) => logAdhocDealApprovalEvent("Submit", adhocDealApprovalApi.save(toAdhocDealApprovalRequest(values))),
+    // Runs only after a successful save: log the complete payload, then reset the form
+    afterSave: ({ form, response, values }) => {
+      logAdhocDealApprovalPayload(prepareAdhocDealApprovalPayload(values), response);
+      form.reset(defaultValues);
+    },
+  });
 
-  const decide = async (kind: "approve" | "reject", remarks: string) => {
-    const ids = selected.map((row) => row.id);
-    const result = await api.post(kind, adhocDealApprovalApi[kind]({ ids, remarks }));
-    if (result.ok) {
-      toast.success(`${ids.length} deal(s) ${kind === "approve" ? "approved" : "rejected"}.`);
-      setSelected([]);
-      report.table.refetch();
-    }
-  };
-
-  return {
-    report,
-    lookups: { airlines: { options: airlines.data ?? [], loading: airlines.isLoading }, agents },
-    selected,
-    setSelected,
-    approve: (remarks: string) => void decide("approve", remarks),
-    reject: (remarks: string) => void decide("reject", remarks),
-    approving: api.state.approve.loading,
-    rejecting: api.state.reject.loading,
-  };
+  return { entry, lookups: { airlines: { options: airlines.data ?? [], loading: airlines.isLoading }, agents } };
 }

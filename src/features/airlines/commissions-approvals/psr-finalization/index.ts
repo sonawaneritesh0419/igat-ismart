@@ -1,3 +1,3 @@
-// PSR finalization: folder cha ekach public darvaja (doc section 4)
+// PSR finalization: the single public entry point of this folder
 export { PsrFinalizationScreen } from "./components/PsrFinalizationScreen";
-export { toPsrFinalizationRequest } from "./api/psrFinalizationMappers";
+export { preparePsrFinalizationPayload, toPsrFinalizationRequest } from "./api/psrFinalizationMappers";

@@ -1,30 +1,30 @@
-import { ApprovalPanel, Button } from "@/shared/components/common";
+import { Button, EntryDialogs, PermissionGate } from "@/shared/components/common";
 import { PageContainer } from "@/shared/components/layout";
-import { pageMeta } from "../constants/adhocDealApprovalConstants";
+import { PERMISSIONS } from "@/shared/constants";
+import { FORM_ID, pageMeta } from "../constants/adhocDealApprovalConstants";
 import { useAdhocDealApproval } from "../hooks/useAdhocDealApproval";
-import { AdhocDealApprovalFilters } from "./AdhocDealApprovalFilters";
-import { AdhocDealApprovalTable } from "./AdhocDealApprovalTable";
+import { AdhocDealApprovalForm } from "./AdhocDealApprovalForm";
 
-// Adhoc deal approval. Buttons (wireframe): Approve, Cancel. Reject is handled through ApprovalPanel.
+// Adhoc deal approval screen. Buttons: Submit, Cancel.
 export function AdhocDealApprovalScreen() {
-  const { report, lookups, selected, setSelected, approve, reject, approving, rejecting } = useAdhocDealApproval();
+  const { entry, lookups } = useAdhocDealApproval();
 
   return (
     <PageContainer pageMeta={pageMeta}>
-      <AdhocDealApprovalFilters form={report.filterForm} lookups={lookups} onShow={report.applyFilters} onReset={report.resetFilters} loading={report.table.loading} />
-      <AdhocDealApprovalTable table={report.table} onSelectionChange={setSelected} />
-      <ApprovalPanel
-        status={selected.length ? `${selected.length} selected` : "Pending"}
-        onApprove={approve}
-        onReject={reject}
-        approving={approving}
-        rejecting={rejecting}
-        remarksRequiredForReject={false}
-        disabled={selected.length === 0}
-      />
+      <AdhocDealApprovalForm form={entry.form} lookups={lookups} disabled={entry.saving} onValidSubmit={entry.requestSave} />
       <div className="action-bar">
-        <Button variant="cancel" label="Cancel" onClick={report.resetFilters} />
+        <PermissionGate permission={PERMISSIONS.TRANSACTION_CREATE}>
+          <Button
+            variant="submit"
+            label="Submit"
+            type="submit"
+            form={FORM_ID}
+            loading={entry.saving}
+          />
+        </PermissionGate>
+        <Button variant="cancel" label="Cancel" disabled={entry.saving} onClick={entry.cancel} />
       </div>
+      <EntryDialogs entry={entry} />
     </PageContainer>
   );
 }

@@ -4,11 +4,12 @@ import { useEntryForm, useLookup } from "@/shared/hooks";
 import { cleanParams } from "@/shared/utils";
 import { AIRLINES_API_MODULE } from "@/features/airlines/shared";
 import { orCommissionApi } from "../api/orCommissionApi";
-import { toOrCommissionRequest } from "../api/orCommissionMappers";
+import { prepareOrCommissionPayload, toOrCommissionRequest } from "../api/orCommissionMappers";
 import { defaultValues } from "../constants/orCommissionConstants";
 import type { OrCommissionDetails, OrCommissionFormValues, OrCommissionLine, OrCommissionResponse } from "../types/orCommission.types";
+import { logOrCommissionEvent, logOrCommissionPayload } from "../utils/orCommissionEvents";
 
-// Page hook (doc section 9): form, lookups aani save ekatra. Screen madhe Axios / URL nahi.
+// Page hook: form, lookups, Get details and save in one place. The screen has no Axios call or URL.
 export function useOrCommission() {
   const airlines = useLookup("airlines", ENDPOINTS.airlines);
   const locations = useLookup("locations", ENDPOINTS.locations);
@@ -17,18 +18,25 @@ export function useOrCommission() {
     module: AIRLINES_API_MODULE,
     defaultValues,
     documentLabel: "OR commission",
-    saveRequest: (values) => orCommissionApi.save(toOrCommissionRequest(values)),
-    // Get details: nivadlele filters pathvun oli server kadun
-    detailsRequest: (values) => orCommissionApi.details(cleanParams({ airline: values.airline, status: values.status, location: values.location, fortnight: values.fortnight, month: values.month, saleOrRefund: values.saleOrRefund })),
-    onDetails: (data, form) => {
-      const details = data as OrCommissionDetails | null;
-      void form;
-      setRows(details?.rows ?? []);
+    saveRequest: (values) => logOrCommissionEvent("Submit", orCommissionApi.save(toOrCommissionRequest(values))),
+    // Get details: send the filters, the server returns the rows
+    detailsRequest: (values) => logOrCommissionEvent("Get details", orCommissionApi.details(cleanParams({ airline: values.airline, station: values.station, location: values.location, fortnight: values.fortnight, month: values.month, saleOrRefund: values.saleOrRefund }))),
+    onDetails: (data) => {
+      setRows((data as OrCommissionDetails | null)?.rows ?? []);
     },
-    afterSave: ({ form }) => {
+    // Runs only after a successful save: log the complete payload, then reset the form
+    afterSave: ({ form, response, values }) => {
+      logOrCommissionPayload(prepareOrCommissionPayload(values), response);
       form.reset(defaultValues);
       setRows([]);
     },
   });
-  return { entry, lookups: { airlines: { options: airlines.data ?? [], loading: airlines.isLoading }, locations: { options: locations.data ?? [], loading: locations.isLoading } }, rows };
+
+  // Cancel also clears the rows from Get details
+  const cancel = () => {
+    entry.cancel();
+      setRows([]);
+  };
+
+  return { entry, lookups: { airlines: { options: airlines.data ?? [], loading: airlines.isLoading }, locations: { options: locations.data ?? [], loading: locations.isLoading } }, rows, cancel };
 }

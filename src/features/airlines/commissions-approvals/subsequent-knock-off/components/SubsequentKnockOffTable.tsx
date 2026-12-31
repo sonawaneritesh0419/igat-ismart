@@ -3,9 +3,9 @@ import { DataTable, FormSection } from "@/shared/components/common";
 import { formatAmount, formatDisplayDate } from "@/shared/utils";
 import type { SubsequentKnockOffLine } from "../types/subsequentKnockOff.types";
 
-// Columns (Proposed: wireframe madhe nahit)
+// Columns of the rows returned by Get details
 const columns: ColumnDef<SubsequentKnockOffLine, unknown>[] = [
-  { accessorKey: "documentNumber", header: "Document number" },
+  { accessorKey: "documentNumber", header: "Document no." },
   { accessorKey: "date", header: "Date", cell: ({ getValue }) => formatDisplayDate(getValue() as string) },
   { accessorKey: "amount", header: "Amount", meta: { align: "right" }, cell: ({ getValue }) => formatAmount(getValue() as string) },
   { accessorKey: "balance", header: "Balance", meta: { align: "right" }, cell: ({ getValue }) => formatAmount(getValue() as string) },
@@ -17,10 +17,10 @@ type Props = {
   onSelectionChange: (rows: SubsequentKnockOffLine[]) => void;
 };
 
-// Get details ne aalelya oli: submit sathi oli nivada
+// Rows from Get details (tag the rows to submit)
 export function SubsequentKnockOffTable({ rows, loading, onSelectionChange }: Props) {
   return (
-    <FormSection title="Records (Proposed)" grid={false}>
+    <FormSection title="Documents (tag to knock off)" grid={false}>
       <DataTable
         columns={columns}
         data={rows}

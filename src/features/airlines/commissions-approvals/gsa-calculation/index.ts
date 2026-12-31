@@ -1,3 +1,3 @@
-// GSA calculation: folder cha ekach public darvaja (doc section 4)
+// GSA calculation: the single public entry point of this folder
 export { GsaCalculationScreen } from "./components/GsaCalculationScreen";
-export { toGsaCalculationRequest } from "./api/gsaCalculationMappers";
+export { prepareGsaCalculationPayload, toGsaCalculationRequest } from "./api/gsaCalculationMappers";

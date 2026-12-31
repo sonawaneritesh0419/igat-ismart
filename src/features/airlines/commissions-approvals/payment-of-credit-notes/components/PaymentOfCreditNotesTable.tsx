@@ -3,14 +3,15 @@ import { DataTable, FormSection } from "@/shared/components/common";
 import { formatAmount, formatDisplayDate } from "@/shared/utils";
 import type { PaymentOfCreditNotesLine } from "../types/paymentOfCreditNotes.types";
 
-// Columns (wireframe pramane)
+// Columns of the rows returned by Get details
 const columns: ColumnDef<PaymentOfCreditNotesLine, unknown>[] = [
   { accessorKey: "airline", header: "Airline" },
   { accessorKey: "agent", header: "Agent" },
-  { accessorKey: "ticketNumber", header: "Ticket number" },
-  { accessorKey: "creditNote", header: "Credit note" },
-  { accessorKey: "date", header: "Date", cell: ({ getValue }) => formatDisplayDate(getValue() as string) },
-  { accessorKey: "amount", header: "Amount", meta: { align: "right" }, cell: ({ getValue }) => formatAmount(getValue() as string) },
+  { accessorKey: "ticketNumber", header: "Tkt no." },
+  { accessorKey: "paxName", header: "Pax name" },
+  { accessorKey: "creditNote", header: "Cr. no." },
+  { accessorKey: "date", header: "Cr. note date", cell: ({ getValue }) => formatDisplayDate(getValue() as string) },
+  { accessorKey: "amount", header: "Total amount", meta: { align: "right" }, cell: ({ getValue }) => formatAmount(getValue() as string) },
   { accessorKey: "location", header: "Location" },
 ];
 
@@ -20,10 +21,10 @@ type Props = {
   onSelectionChange: (rows: PaymentOfCreditNotesLine[]) => void;
 };
 
-// Get details ne aalelya oli: submit sathi oli nivada
+// Rows from Get details (tag the rows to submit)
 export function PaymentOfCreditNotesTable({ rows, loading, onSelectionChange }: Props) {
   return (
-    <FormSection title="Records" grid={false}>
+    <FormSection title="Credit notes (tag to pay)" grid={false}>
       <DataTable
         columns={columns}
         data={rows}

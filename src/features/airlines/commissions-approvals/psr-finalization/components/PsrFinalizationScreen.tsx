@@ -5,7 +5,7 @@ import { FORM_ID, pageMeta } from "../constants/psrFinalizationConstants";
 import { usePsrFinalization } from "../hooks/usePsrFinalization";
 import { PsrFinalizationForm } from "./PsrFinalizationForm";
 
-// PSR finalization (legacy). Buttons (wireframe): Submit, Cancel.
+// PSR finalization screen. Buttons: Submit, Cancel.
 export function PsrFinalizationScreen() {
   const { entry, lookups } = usePsrFinalization();
 
@@ -14,13 +14,17 @@ export function PsrFinalizationScreen() {
       <PsrFinalizationForm form={entry.form} lookups={lookups} disabled={entry.saving} onValidSubmit={entry.requestSave} />
       <div className="action-bar">
         <PermissionGate permission={PERMISSIONS.TRANSACTION_CREATE}>
-          <Button variant="submit" label="Submit" type="submit" form={FORM_ID} loading={entry.saving} />
+          <Button
+            variant="submit"
+            label="Submit"
+            type="submit"
+            form={FORM_ID}
+            loading={entry.saving}
+          />
         </PermissionGate>
         <Button variant="cancel" label="Cancel" disabled={entry.saving} onClick={entry.cancel} />
       </div>
-      <EntryDialogs
-        entry={entry}
-      />
+      <EntryDialogs entry={entry} />
     </PageContainer>
   );
 }

@@ -4,11 +4,12 @@ import { useEntryForm, useLookup } from "@/shared/hooks";
 import { cleanParams } from "@/shared/utils";
 import { AIRLINES_API_MODULE } from "@/features/airlines/shared";
 import { gsaCalculationApi } from "../api/gsaCalculationApi";
-import { toGsaCalculationRequest } from "../api/gsaCalculationMappers";
+import { prepareGsaCalculationPayload, toGsaCalculationRequest } from "../api/gsaCalculationMappers";
 import { defaultValues } from "../constants/gsaCalculationConstants";
 import type { GsaCalculationDetails, GsaCalculationFormValues, GsaCalculationLine, GsaCalculationResponse } from "../types/gsaCalculation.types";
+import { logGsaCalculationEvent, logGsaCalculationPayload } from "../utils/gsaCalculationEvents";
 
-// Page hook (doc section 9): form, lookups aani save ekatra. Screen madhe Axios / URL nahi.
+// Page hook: form, lookups, Get details and save in one place. The screen has no Axios call or URL.
 export function useGsaCalculation() {
   const airlines = useLookup("airlines", ENDPOINTS.airlines);
   const locations = useLookup("locations", ENDPOINTS.locations);
@@ -17,18 +18,25 @@ export function useGsaCalculation() {
     module: AIRLINES_API_MODULE,
     defaultValues,
     documentLabel: "GSA calculation",
-    saveRequest: (values) => gsaCalculationApi.save(toGsaCalculationRequest(values)),
-    // Get details: nivadlele filters pathvun oli server kadun
-    detailsRequest: (values) => gsaCalculationApi.details(cleanParams({ airline: values.airline, saleOrRefund: values.saleOrRefund, fortnight: values.fortnight, month: values.month, gsaCommissionPercent: values.gsaCommissionPercent, status: values.status, location: values.location })),
-    onDetails: (data, form) => {
-      const details = data as GsaCalculationDetails | null;
-      void form;
-      setRows(details?.rows ?? []);
+    saveRequest: (values) => logGsaCalculationEvent("Submit", gsaCalculationApi.save(toGsaCalculationRequest(values))),
+    // Get details: send the filters, the server returns the rows
+    detailsRequest: (values) => logGsaCalculationEvent("Get details", gsaCalculationApi.details(cleanParams({ airline: values.airline, saleOrRefund: values.saleOrRefund, fortnight: values.fortnight, month: values.month, gsaCommissionPercent: values.gsaCommissionPercent, station: values.station, location: values.location }))),
+    onDetails: (data) => {
+      setRows((data as GsaCalculationDetails | null)?.rows ?? []);
     },
-    afterSave: ({ form }) => {
+    // Runs only after a successful save: log the complete payload, then reset the form
+    afterSave: ({ form, response, values }) => {
+      logGsaCalculationPayload(prepareGsaCalculationPayload(values), response);
       form.reset(defaultValues);
       setRows([]);
     },
   });
-  return { entry, lookups: { airlines: { options: airlines.data ?? [], loading: airlines.isLoading }, locations: { options: locations.data ?? [], loading: locations.isLoading } }, rows };
+
+  // Cancel also clears the rows from Get details
+  const cancel = () => {
+    entry.cancel();
+      setRows([]);
+  };
+
+  return { entry, lookups: { airlines: { options: airlines.data ?? [], loading: airlines.isLoading }, locations: { options: locations.data ?? [], loading: locations.isLoading } }, rows, cancel };
 }
