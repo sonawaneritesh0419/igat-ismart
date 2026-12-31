@@ -3,7 +3,7 @@ import { DataTable, FormSection } from "@/shared/components/common";
 import { formatAmount } from "@/shared/utils";
 import type { IncentivePayableLine } from "../types/incentivePayable.types";
 
-// Columns (Proposed: wireframe madhe nahit)
+// Columns of the rows returned by Get details
 const columns: ColumnDef<IncentivePayableLine, unknown>[] = [
   { accessorKey: "agent", header: "Agent" },
   { accessorKey: "airline", header: "Airline" },
@@ -17,10 +17,10 @@ type Props = {
   loading?: boolean;
 };
 
-// Get details ne aalelya oli (fakt pahnyasathi; hisheb server cha)
+// Rows from Get details (view only; the server does the calculation)
 export function IncentivePayableTable({ rows, loading }: Props) {
   return (
-    <FormSection title="Records (Proposed)" grid={false}>
+    <FormSection title="Records" grid={false}>
       <DataTable
         columns={columns}
         data={rows}

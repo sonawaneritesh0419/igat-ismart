@@ -1,2 +1,3 @@
-// Adhoc deal approval: The only public entry point for this folder.
+// Adhoc deal approval: the single public entry point of this folder
 export { AdhocDealApprovalScreen } from "./components/AdhocDealApprovalScreen";
+export { prepareAdhocDealApprovalPayload, toAdhocDealApprovalRequest } from "./api/adhocDealApprovalMappers";

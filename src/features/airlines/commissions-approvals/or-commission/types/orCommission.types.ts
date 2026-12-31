@@ -1,27 +1,31 @@
 import type { SelectLookup } from "@/shared/types";
 
-// OR commission: form aani API che types (doc section 6)
+// OR commission: form and API types (fields follow the old system screen)
 
-// Server kadun aaleli ek ol – Proposed columns
+// One row returned by "Get details"
 export type OrCommissionLine = { id: string; ticketNumber: string; agent: string; fare: string; orPercent: string; orAmount: string };
 
-// Form madhe sagla text (rakkam decimal text, date yyyy-MM-dd)
+// Form values (all text; dates as yyyy-MM-dd)
 export type OrCommissionFormValues = {
   airline: string;
-  status: string;
+  station: string;
+  // "ALL" = all locations
   location: string;
   fortnight: string;
   month: string;
   saleOrRefund: string;
 };
 
-// Backend la janari body: calculated / generated fields pathvat nahi
+// Body for the backend
 export type OrCommissionRequest = Partial<OrCommissionFormValues>;
 
 // 201 Created
 export type OrCommissionResponse = { documentNumber: string };
 
-// "Get details" cha response
-export type OrCommissionDetails = { values?: Partial<OrCommissionFormValues>; rows?: OrCommissionLine[] };
+// "Get details" response
+export type OrCommissionDetails = { rows?: OrCommissionLine[] };
+
+// Complete payload printed after a successful save (ready for the future API)
+export type OrCommissionPayload = { operation: "CREATE"; data: OrCommissionRequest };
 
 export type OrCommissionLookups = { airlines: SelectLookup; locations: SelectLookup };

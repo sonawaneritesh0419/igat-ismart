@@ -1,3 +1,3 @@
-// Incentive payable: folder cha ekach public darvaja (doc section 4)
+// Incentive payable: the single public entry point of this folder
 export { IncentivePayableScreen } from "./components/IncentivePayableScreen";
-export { toIncentivePayableRequest } from "./api/incentivePayableMappers";
+export { prepareIncentivePayablePayload, toIncentivePayableRequest } from "./api/incentivePayableMappers";

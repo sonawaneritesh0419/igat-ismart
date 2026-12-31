@@ -7,9 +7,9 @@ import { useSubsequentKnockOff } from "../hooks/useSubsequentKnockOff";
 import { SubsequentKnockOffForm } from "./SubsequentKnockOffForm";
 import { SubsequentKnockOffTable } from "./SubsequentKnockOffTable";
 
-// Subsequent knock off. Buttons (wireframe): Get details, Submit.
+// Subsequent knock off screen. Buttons: Get details, Submit, Cancel.
 export function SubsequentKnockOffScreen() {
-  const { entry, lookups, rows, selected, setSelected } = useSubsequentKnockOff();
+  const { entry, lookups, rows, selected, setSelected, cancel } = useSubsequentKnockOff();
 
   return (
     <PageContainer pageMeta={pageMeta}>
@@ -18,12 +18,19 @@ export function SubsequentKnockOffScreen() {
       <div className="action-bar">
         <Button variant="secondary" icon={Search} label="Get details" loading={entry.loadingDetails} onClick={() => void entry.loadDetails()} />
         <PermissionGate permission={PERMISSIONS.TRANSACTION_CREATE}>
-          <Button variant="submit" label="Submit" type="submit" form={FORM_ID} loading={entry.saving} disabled={selected.length === 0} />
+          <Button
+            variant="submit"
+            label="Submit"
+            type="submit"
+            form={FORM_ID}
+            loading={entry.saving}
+            disabled={selected.length === 0}
+            tooltip={selected.length === 0 ? "Tag at least one row" : undefined}
+          />
         </PermissionGate>
+        <Button variant="cancel" label="Cancel" disabled={entry.saving} onClick={cancel} />
       </div>
-      <EntryDialogs
-        entry={entry}
-      />
+      <EntryDialogs entry={entry} />
     </PageContainer>
   );
 }

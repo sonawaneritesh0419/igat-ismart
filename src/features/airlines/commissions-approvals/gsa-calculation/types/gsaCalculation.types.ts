@@ -1,28 +1,31 @@
 import type { SelectLookup } from "@/shared/types";
 
-// GSA calculation: form aani API che types (doc section 6)
+// GSA calculation: form and API types (fields follow the old system screen)
 
-// Server kadun aaleli ek ol
+// One row returned by "Get details"
 export type GsaCalculationLine = { id: string; ticketNumber: string; tourCode: string; fareBasis: string; basic: string; iata: string; or: string; gsaCommission: string; location: string };
 
-// Form madhe sagla text (rakkam decimal text, date yyyy-MM-dd)
+// Form values (all text; dates as yyyy-MM-dd)
 export type GsaCalculationFormValues = {
   airline: string;
   saleOrRefund: string;
   fortnight: string;
   month: string;
   gsaCommissionPercent: string;
-  status: string;
+  station: string;
   location: string;
 };
 
-// Backend la janari body: calculated / generated fields pathvat nahi
+// Body for the backend
 export type GsaCalculationRequest = Partial<GsaCalculationFormValues>;
 
 // 201 Created
 export type GsaCalculationResponse = { documentNumber: string };
 
-// "Get details" cha response
-export type GsaCalculationDetails = { values?: Partial<GsaCalculationFormValues>; rows?: GsaCalculationLine[] };
+// "Get details" response
+export type GsaCalculationDetails = { rows?: GsaCalculationLine[] };
+
+// Complete payload printed after a successful save (ready for the future API)
+export type GsaCalculationPayload = { operation: "CREATE"; data: GsaCalculationRequest };
 
 export type GsaCalculationLookups = { airlines: SelectLookup; locations: SelectLookup };

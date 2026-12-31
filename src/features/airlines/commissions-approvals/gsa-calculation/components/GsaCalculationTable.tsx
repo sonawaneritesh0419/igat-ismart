@@ -3,9 +3,9 @@ import { DataTable, FormSection } from "@/shared/components/common";
 import { formatAmount } from "@/shared/utils";
 import type { GsaCalculationLine } from "../types/gsaCalculation.types";
 
-// Columns (wireframe pramane)
+// Columns of the rows returned by Get details
 const columns: ColumnDef<GsaCalculationLine, unknown>[] = [
-  { accessorKey: "ticketNumber", header: "Ticket number" },
+  { accessorKey: "ticketNumber", header: "Ticket no." },
   { accessorKey: "tourCode", header: "Tour code" },
   { accessorKey: "fareBasis", header: "Fare basis" },
   { accessorKey: "basic", header: "Basic", meta: { align: "right" }, cell: ({ getValue }) => formatAmount(getValue() as string) },
@@ -20,7 +20,7 @@ type Props = {
   loading?: boolean;
 };
 
-// Get details ne aalelya oli (fakt pahnyasathi; hisheb server cha)
+// Rows from Get details (view only; the server does the calculation)
 export function GsaCalculationTable({ rows, loading }: Props) {
   return (
     <FormSection title="Records" grid={false}>

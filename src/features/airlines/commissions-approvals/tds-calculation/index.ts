@@ -1,3 +1,3 @@
-// TDS calculation: folder cha ekach public darvaja (doc section 4)
+// TDS calculation: the single public entry point of this folder
 export { TdsCalculationScreen } from "./components/TdsCalculationScreen";
-export { toTdsCalculationRequest } from "./api/tdsCalculationMappers";
+export { prepareTdsCalculationPayload, toTdsCalculationRequest } from "./api/tdsCalculationMappers";

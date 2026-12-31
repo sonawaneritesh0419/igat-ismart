@@ -1,3 +1,3 @@
 export { AdhocDealApprovalScreen } from "./AdhocDealApprovalScreen";
-export { AdhocDealApprovalFilters } from "./AdhocDealApprovalFilters";
-export { AdhocDealApprovalTable } from "./AdhocDealApprovalTable";
+export { AdhocDealApprovalForm } from "./AdhocDealApprovalForm";
+export { AdhocDealSectors } from "./AdhocDealSectors";
