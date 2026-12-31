@@ -1,21 +1,23 @@
-import { ENDPOINTS } from "@/shared/api";
-import { useEntryForm, useLookup, useSearchLookup } from "@/shared/hooks";
+import { useEntryForm } from "@/shared/hooks";
 import { AIRLINES_API_MODULE } from "@/features/airlines/shared";
 import { parametricSetupApi } from "../api/parametricSetupApi";
-import { toParametricSetupRequest } from "../api/parametricSetupMappers";
+import { prepareParametricSetupPayload, toParametricSetupRequest } from "../api/parametricSetupMappers";
 import { defaultValues } from "../constants/parametricSetupConstants";
 import type { ParametricSetupFormValues, ParametricSetupResponse } from "../types/parametricSetup.types";
+import { logParametricSetupEvent, logParametricSetupPayload } from "../utils/parametricSetupEvents";
 
-// Page hook (doc section 9): form, lookups aani save ekatra. Screen madhe Axios / URL nahi.
+// Page hook: form and save in one place. The screen has no Axios call or URL.
 export function useParametricSetup() {
-  const locations = useLookup("locations", ENDPOINTS.locations);
-  const banks = useLookup("banks", ENDPOINTS.banks);
-  const accounts = useSearchLookup("accounts", ENDPOINTS.accounts);
   const entry = useEntryForm<ParametricSetupFormValues, ParametricSetupResponse>({
     module: AIRLINES_API_MODULE,
     defaultValues,
     documentLabel: "Parametric setup",
-    saveRequest: (values) => parametricSetupApi.save(toParametricSetupRequest(values)),
+    saveRequest: (values) => logParametricSetupEvent("Submit", parametricSetupApi.save(toParametricSetupRequest(values))),
+    // Runs only after a successful save: log the complete payload, then reset the form
+    afterSave: ({ form, response, values }) => {
+      logParametricSetupPayload(prepareParametricSetupPayload(values), response);
+      form.reset(defaultValues);
+    },
   });
-  return { entry, lookups: { locations: { options: locations.data ?? [], loading: locations.isLoading }, banks: { options: banks.data ?? [], loading: banks.isLoading }, accounts } };
+  return { entry };
 }

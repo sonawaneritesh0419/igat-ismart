@@ -1,5 +1,5 @@
-import { ReportDownloadButtons } from "@/shared/components/common";
 import { PageContainer } from "@/shared/components/layout";
+import { ReportDownloadButtons } from "@/shared/components/common";
 import { AIRLINES_API_MODULE } from "@/features/airlines/shared";
 import { dataListingDownloads } from "../api/dataListingApi";
 import { pageMeta } from "../constants/dataListingConstants";
@@ -7,7 +7,7 @@ import { useDataListing } from "../hooks/useDataListing";
 import { DataListingFilters } from "./DataListingFilters";
 import { DataListingTable } from "./DataListingTable";
 
-// Data listing (report). Buttons (wireframe): Show, Export Excel.
+// Data listing screen. Buttons: Show, Export Excel.
 export function DataListingScreen() {
   const { report, lookups } = useDataListing();
 
@@ -22,7 +22,8 @@ export function DataListingScreen() {
       />
       <DataListingTable table={report.table} />
       <div className="action-bar">
-        <ReportDownloadButtons module={AIRLINES_API_MODULE}
+        <ReportDownloadButtons
+          module={AIRLINES_API_MODULE}
           endpoints={dataListingDownloads}
           filters={report.table.filters}
           sort={report.table.sort}

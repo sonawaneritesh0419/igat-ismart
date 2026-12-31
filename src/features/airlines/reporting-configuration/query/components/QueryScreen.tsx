@@ -4,7 +4,7 @@ import { useQuery } from "../hooks/useQuery";
 import { QueryFilters } from "./QueryFilters";
 import { QueryTable } from "./QueryTable";
 
-// Query (report). Buttons (wireframe): Show.
+// Query screen. Buttons: Show.
 export function QueryScreen() {
   const { report } = useQuery();
 

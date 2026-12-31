@@ -1,21 +1,77 @@
-import type { SearchLookup, SelectLookup } from "@/shared/types";
+// Parametric setup: form and API types (fields follow the old system screens)
 
-// Parametric setup: form aani API che types (doc section 6)
+// One linked account row: description + Sun code
+export type LinkedAccountRow = { description: string; sunCode: string };
 
-// Form madhe sagla text (rakkam decimal text, date yyyy-MM-dd)
+// Form values. The six "sections" checkboxes show or hide their own part of the form.
 export type ParametricSetupFormValues = {
-  processCentre: string;
-  accountingCentre: string;
-  sunGlCodes: string;
-  bankAccounts: string[];
-  creditCardCompany: string;
-  expenseAccounts: string;
+  sections: {
+    processControl: boolean;
+    accountingControls: boolean;
+    sunGlCodes: boolean;
+    bankAccounts: boolean;
+    creditCardCompany: boolean;
+    expenseAccounts: boolean;
+  };
+  processControl: {
+    serviceTaxRegistrationNumbers: boolean;
+    emails: boolean;
+    initializationOfAdmAcm: boolean;
+  };
+  accountingControls: {
+    tdsOnHandling194H: boolean;
+    serviceTaxConfigurations: boolean;
+    doNotReverseTdsIfCreditNoteLater: boolean;
+    reverseServiceTaxOnPartRefund: boolean;
+    rateOfExchangeConfigurations: boolean;
+  };
+  // Sun code for each fixed system account
+  sunGlCodes: {
+    counterVoidingAbsorption: string;
+    imprestControlCashVoucher: string;
+    travelImprestSale: string;
+    creditorsControl: string;
+    debtorsControl: string;
+    chequesInHand: string;
+    creditCardControl: string;
+    costCentreControl: string;
+    serviceTaxCounterSale: string;
+    tdsHandlingAirProduct: string;
+    shortAndExcessControl: string;
+    incomeCargoVoiding: string;
+    incentivePayableCargo: string;
+    serviceTaxCargo: string;
+    tdsHandlingCargoProduct: string;
+    cargoControl: string;
+    cruiseControl: string;
+    cruiseIncome: string;
+    cruiseFluctuation: string;
+    cashAccount: string;
+    indigoServiceTax: string;
+    bankCharges: string;
+    cruiseServiceTax: string;
+  };
+  // Dynamic rows (+ adds, delete removes)
+  bankAccounts: LinkedAccountRow[];
+  creditCardAccounts: LinkedAccountRow[];
+  expenseAccounts: LinkedAccountRow[];
 };
 
-// Backend la janari body: calculated / generated fields pathvat nahi
-export type ParametricSetupRequest = Partial<ParametricSetupFormValues>;
+export type LinkedAccountsName = "bankAccounts" | "creditCardAccounts" | "expenseAccounts";
+
+// Body for the backend: the ticked sections and only their data
+export type ParametricSetupRequest = {
+  sections: string[];
+  processControl?: ParametricSetupFormValues["processControl"];
+  accountingControls?: ParametricSetupFormValues["accountingControls"];
+  sunGlCodes?: Partial<ParametricSetupFormValues["sunGlCodes"]>;
+  bankAccounts?: LinkedAccountRow[];
+  creditCardAccounts?: LinkedAccountRow[];
+  expenseAccounts?: LinkedAccountRow[];
+};
 
 // 201 Created
 export type ParametricSetupResponse = { documentNumber: string };
 
-export type ParametricSetupLookups = { locations: SelectLookup; banks: SelectLookup; accounts: SearchLookup };
+// Complete payload printed after a successful save (ready for the future API)
+export type ParametricSetupPayload = { operation: "UPDATE"; data: ParametricSetupRequest };
