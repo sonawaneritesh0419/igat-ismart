@@ -1,3 +1,3 @@
-// Payment of credit notes: folder cha ekach public darvaja (doc section 4)
+// Payment of credit notes: the single public entry point of this folder
 export { PaymentOfCreditNotesScreen } from "./components/PaymentOfCreditNotesScreen";
-export { toPaymentOfCreditNotesRequest } from "./api/paymentOfCreditNotesMappers";
+export { preparePaymentOfCreditNotesPayload, toPaymentOfCreditNotesRequest } from "./api/paymentOfCreditNotesMappers";

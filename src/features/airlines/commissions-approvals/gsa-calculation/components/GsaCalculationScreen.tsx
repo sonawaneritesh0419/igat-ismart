@@ -7,9 +7,9 @@ import { useGsaCalculation } from "../hooks/useGsaCalculation";
 import { GsaCalculationForm } from "./GsaCalculationForm";
 import { GsaCalculationTable } from "./GsaCalculationTable";
 
-// GSA calculation. Buttons (wireframe): Get details, Submit, Cancel.
+// GSA calculation screen. Buttons: Get details, Submit, Cancel.
 export function GsaCalculationScreen() {
-  const { entry, lookups, rows } = useGsaCalculation();
+  const { entry, lookups, rows, cancel } = useGsaCalculation();
 
   return (
     <PageContainer pageMeta={pageMeta}>
@@ -18,13 +18,17 @@ export function GsaCalculationScreen() {
       <div className="action-bar">
         <Button variant="secondary" icon={Search} label="Get details" loading={entry.loadingDetails} onClick={() => void entry.loadDetails()} />
         <PermissionGate permission={PERMISSIONS.TRANSACTION_CREATE}>
-          <Button variant="submit" label="Submit" type="submit" form={FORM_ID} loading={entry.saving} />
+          <Button
+            variant="submit"
+            label="Submit"
+            type="submit"
+            form={FORM_ID}
+            loading={entry.saving}
+          />
         </PermissionGate>
-        <Button variant="cancel" label="Cancel" disabled={entry.saving} onClick={entry.cancel} />
+        <Button variant="cancel" label="Cancel" disabled={entry.saving} onClick={cancel} />
       </div>
-      <EntryDialogs
-        entry={entry}
-      />
+      <EntryDialogs entry={entry} />
     </PageContainer>
   );
 }

@@ -1,3 +1,3 @@
-// Subsequent knock off: folder cha ekach public darvaja (doc section 4)
+// Subsequent knock off: the single public entry point of this folder
 export { SubsequentKnockOffScreen } from "./components/SubsequentKnockOffScreen";
-export { toSubsequentKnockOffRequest } from "./api/subsequentKnockOffMappers";
+export { prepareSubsequentKnockOffPayload, toSubsequentKnockOffRequest } from "./api/subsequentKnockOffMappers";

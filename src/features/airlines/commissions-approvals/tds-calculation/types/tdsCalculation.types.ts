@@ -1,18 +1,21 @@
 import type { SelectLookup } from "@/shared/types";
 
-// TDS calculation: form aani API che types (doc section 6)
+// TDS calculation: form and API types (fields follow the old system screen)
 
-// Form madhe sagla text (rakkam decimal text, date yyyy-MM-dd)
+// Form values (all text; dates as yyyy-MM-dd)
 export type TdsCalculationFormValues = {
   airline: string;
   fortnight: string;
   month: string;
 };
 
-// Backend la janari body: calculated / generated fields pathvat nahi
+// Body for the backend
 export type TdsCalculationRequest = Partial<TdsCalculationFormValues>;
 
 // 201 Created
 export type TdsCalculationResponse = { documentNumber: string };
+
+// Complete payload printed after a successful save (ready for the future API)
+export type TdsCalculationPayload = { operation: "CREATE"; data: TdsCalculationRequest };
 
 export type TdsCalculationLookups = { airlines: SelectLookup };

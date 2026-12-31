@@ -7,17 +7,20 @@ export const pageMeta = pageMetaFromRoute(ROUTE_ID, "Choose the details, press G
 
 export const FORM_ID = "incentive-payable-form";
 
-// Dropdown options (Proposed: backend kadun khari list yeil)
+// Type of date radio (old screen: Date of issue selected)
 export const DATE_TYPE_OPTIONS = [
-  { value: "INVOICE_DATE", label: "Invoice date" },
-  { value: "FLIGHT_DATE", label: "Flight date" },
+  { value: "DATE_OF_ISSUE", label: "Date of issue" },
+  { value: "DATE_OF_DOCUMENT", label: "Date of document" },
 ];
+
+// Red note on the old screen
+export const INCENTIVE_NOTE = "System shall not consider VOID / Cost Center / Penalty and Zero Value tickets for Incentive Payable";
 
 export const defaultValues: IncentivePayableFormValues = {
   agent: "",
   location: "",
   airline: "",
-  dateType: "",
+  dateType: "DATE_OF_ISSUE",
   fromDate: "",
   toDate: "",
 };

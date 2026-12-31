@@ -7,9 +7,9 @@ import { useIncentivePayable } from "../hooks/useIncentivePayable";
 import { IncentivePayableForm } from "./IncentivePayableForm";
 import { IncentivePayableTable } from "./IncentivePayableTable";
 
-// Incentive payable. Buttons (wireframe): Get details, Submit.
+// Incentive payable screen. Buttons: Get details, Submit, Cancel.
 export function IncentivePayableScreen() {
-  const { entry, lookups, rows } = useIncentivePayable();
+  const { entry, lookups, rows, cancel } = useIncentivePayable();
 
   return (
     <PageContainer pageMeta={pageMeta}>
@@ -18,12 +18,17 @@ export function IncentivePayableScreen() {
       <div className="action-bar">
         <Button variant="secondary" icon={Search} label="Get details" loading={entry.loadingDetails} onClick={() => void entry.loadDetails()} />
         <PermissionGate permission={PERMISSIONS.TRANSACTION_CREATE}>
-          <Button variant="submit" label="Submit" type="submit" form={FORM_ID} loading={entry.saving} />
+          <Button
+            variant="submit"
+            label="Submit"
+            type="submit"
+            form={FORM_ID}
+            loading={entry.saving}
+          />
         </PermissionGate>
+        <Button variant="cancel" label="Cancel" disabled={entry.saving} onClick={cancel} />
       </div>
-      <EntryDialogs
-        entry={entry}
-      />
+      <EntryDialogs entry={entry} />
     </PageContainer>
   );
 }

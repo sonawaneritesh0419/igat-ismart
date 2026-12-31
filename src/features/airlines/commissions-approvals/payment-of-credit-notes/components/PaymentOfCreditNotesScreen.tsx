@@ -7,9 +7,9 @@ import { usePaymentOfCreditNotes } from "../hooks/usePaymentOfCreditNotes";
 import { PaymentOfCreditNotesForm } from "./PaymentOfCreditNotesForm";
 import { PaymentOfCreditNotesTable } from "./PaymentOfCreditNotesTable";
 
-// Payment of credit notes. Buttons (wireframe): Get details, Submit, Cancel.
+// Payment of credit notes screen. Buttons: Get details, Submit, Cancel.
 export function PaymentOfCreditNotesScreen() {
-  const { entry, lookups, rows, selected, setSelected } = usePaymentOfCreditNotes();
+  const { entry, lookups, rows, selected, setSelected, cancel } = usePaymentOfCreditNotes();
 
   return (
     <PageContainer pageMeta={pageMeta}>
@@ -18,13 +18,19 @@ export function PaymentOfCreditNotesScreen() {
       <div className="action-bar">
         <Button variant="secondary" icon={Search} label="Get details" loading={entry.loadingDetails} onClick={() => void entry.loadDetails()} />
         <PermissionGate permission={PERMISSIONS.TRANSACTION_CREATE}>
-          <Button variant="submit" label="Submit" type="submit" form={FORM_ID} loading={entry.saving} disabled={selected.length === 0} />
+          <Button
+            variant="submit"
+            label="Submit"
+            type="submit"
+            form={FORM_ID}
+            loading={entry.saving}
+            disabled={selected.length === 0}
+            tooltip={selected.length === 0 ? "Tag at least one row" : undefined}
+          />
         </PermissionGate>
-        <Button variant="cancel" label="Cancel" disabled={entry.saving} onClick={entry.cancel} />
+        <Button variant="cancel" label="Cancel" disabled={entry.saving} onClick={cancel} />
       </div>
-      <EntryDialogs
-        entry={entry}
-      />
+      <EntryDialogs entry={entry} />
     </PageContainer>
   );
 }
