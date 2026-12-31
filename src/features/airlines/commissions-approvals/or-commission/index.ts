@@ -1,3 +1,3 @@
-// OR commission: folder cha ekach public darvaja (doc section 4)
+// OR commission: the single public entry point of this folder
 export { OrCommissionScreen } from "./components/OrCommissionScreen";
-export { toOrCommissionRequest } from "./api/orCommissionMappers";
+export { prepareOrCommissionPayload, toOrCommissionRequest } from "./api/orCommissionMappers";

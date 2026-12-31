@@ -1,18 +1,22 @@
 import type { SelectLookup } from "@/shared/types";
 
-// PSR finalization: form aani API che types (doc section 6)
+// PSR finalization: form and API types (fields follow the old system screen)
 
-// Form madhe sagla text (rakkam decimal text, date yyyy-MM-dd)
+// Form values (all text; dates as yyyy-MM-dd)
 export type PsrFinalizationFormValues = {
+  // "ALL" = every airline
   airline: string;
   fortnight: string;
   month: string;
 };
 
-// Backend la janari body: calculated / generated fields pathvat nahi
+// Body for the backend
 export type PsrFinalizationRequest = Partial<PsrFinalizationFormValues>;
 
 // 201 Created
 export type PsrFinalizationResponse = { documentNumber: string };
+
+// Complete payload printed after a successful save (ready for the future API)
+export type PsrFinalizationPayload = { operation: "CREATE"; data: PsrFinalizationRequest };
 
 export type PsrFinalizationLookups = { airlines: SelectLookup };
